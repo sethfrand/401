@@ -1,0 +1,11 @@
+{
+  "name": "pre-tool-smoke",
+  "event": "pre_tool_use",
+  "matcher": "*",
+  "command": [
+    "sh",
+    "-c",
+    "cat >/tmp/codex-hook-payload.json; echo \"$(date) pre_tool_use hook fired\" >> /tmp/codex-hook.log"
+  ],
+  "on_failure": "continue"
+}

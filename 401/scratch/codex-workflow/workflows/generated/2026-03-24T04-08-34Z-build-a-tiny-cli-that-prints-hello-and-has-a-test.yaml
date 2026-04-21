@@ -1,0 +1,64 @@
+version: 1
+defaults:
+  sandbox: workspace-write
+steps:
+  - id: inspect
+    role: meta_agent
+    prompt: |
+      Inspect the repository for the tiny CLI request and summarize the current state for the next step:
+      - existing source files, tests, and package/tooling files
+      - the most likely language/runtime for a tiny hello CLI in this repo
+      - any constraints or missing setup that could affect delivery
+
+      If the repository is effectively empty, say so explicitly in handoff_summary and still return status "ok".
+
+  - id: spec
+    role: meta_agent
+    prompt: |
+      Convert the brief into a short implementation spec for a tiny CLI that prints hello and has a test.
+
+      Include in your work:
+      - chosen language and entrypoint
+      - exact expected CLI behavior
+      - test scope and definition of done
+      - any assumptions that implementation should follow unless contradicted by the repo
+
+      Keep the output operational so the next step can turn it into an execution plan.
+      Return status "fail" only if the repository state makes a safe spec impossible.
+
+  - id: plan
+    role: agent-workflows/workflow-builder
+    prompt: |
+      Turn the inspected repo state and implementation spec into a sequential execution plan for the tiny hello CLI task.
+
+      The plan must:
+      - identify the files most likely to be created or updated
+      - order the implementation steps from setup through verification
+      - name the concrete test or run commands to use
+      - call out the smallest blocker if dependencies, permissions, or missing tooling prevent progress
+
+      Write the handoff_summary so the implement step can execute immediately without re-planning.
+
+  - id: implement
+    role: meta_agent
+    prompt: |
+      Implement the tiny CLI and its automated test using the repo state, the spec, and the plan from prior steps.
+
+      Requirements:
+      - keep changes minimal and consistent with existing project conventions
+      - create or update only the files needed for a hello CLI and its test
+      - run the planned verification commands and fix straightforward failures
+
+      Return status "fail" only if you hit a real blocker that prevents safe completion, and make the handoff_summary explicit about what remains.
+
+  - id: verify
+    role: meta_agent
+    prompt: |
+      Re-run the relevant verification from a clean read of the current workspace after implementation.
+
+      Confirm:
+      - the CLI prints hello as specified
+      - the automated test passes
+      - any remaining risks, assumptions, or follow-up items are captured succinctly
+
+      If verification fails, return status "fail" with the exact failing command or condition in handoff_summary.

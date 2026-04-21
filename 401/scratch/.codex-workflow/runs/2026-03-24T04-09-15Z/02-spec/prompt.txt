@@ -1,0 +1,25 @@
+You are executing workflow step `spec`.
+
+Assume the `meta_agent` role from myteam.
+Role instructions:
+Own end-to-end execution in the local workspace: inspect, change, verify, and report back.
+
+Previous handoff summary:
+Mock step completed successfully and prepared context for the next step.
+
+Return a JSON object that matches the provided output schema.
+Set `status` to `ok` only if this step completed successfully.
+Set `status` to `fail` if the workflow should stop.
+Put a concise operational summary in `handoff_summary`.
+
+Step instructions:
+Convert the brief into a short implementation spec for a tiny CLI that prints hello and has a test.
+
+Include in your work:
+- chosen language and entrypoint
+- exact expected CLI behavior
+- test scope and definition of done
+- any assumptions that implementation should follow unless contradicted by the repo
+
+Keep the output operational so the next step can turn it into an execution plan.
+Return status "fail" only if the repository state makes a safe spec impossible.

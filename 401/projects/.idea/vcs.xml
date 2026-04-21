@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="VcsDirectoryMappings">
+    <mapping directory="$PROJECT_DIR$/project2/terminal_coding_agents/claude_code" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/project2/terminal_coding_agents/codex" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/project2/terminal_coding_agents/codex/codex" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/project5/claude-tron" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/ruflo/ruflo" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/tron/claude-tron" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/tron/myteam/myteam" vcs="Git" />
+  </component>
+</project>

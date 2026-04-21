@@ -1,0 +1,36 @@
+{
+  "name": "Re-enable Grader Enforcement in kill_worker",
+  "goal": "Uncomment the 7-line grader enforcement block in kill_worker so test_kill_rejected_by_grader passes",
+  "design_file": "docs/plans/2026-03-07-reenable-grader-kill-worker-design.md",
+  "tasks": [
+    {
+      "id": 1,
+      "name": "Uncomment kill_worker grader enforcement block",
+      "description": "Remove # comment prefix from lines 733-739 in src/tron/orchestrator_mcp.py to restore grader enforcement. Verify structural alignment with spawn_worker block. Run all 55 tests. Stage and commit.",
+      "allowed_files": ["src/tron/orchestrator_mcp.py"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Uncomment lines 733-739 in src/tron/orchestrator_mcp.py",
+          "command": null,
+          "expected": "7 lines uncommented, grader call and rejection branch restored"
+        },
+        {
+          "description": "Run all tests",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py -v",
+          "expected": "55 passed, 0 failed"
+        },
+        {
+          "description": "Stage the change",
+          "command": "git add src/tron/orchestrator_mcp.py",
+          "expected": "File staged"
+        },
+        {
+          "description": "Commit with required message",
+          "command": "git commit -m \"Re-enable grader enforcement in kill_worker\"",
+          "expected": "Commit created"
+        }
+      ]
+    }
+  ]
+}

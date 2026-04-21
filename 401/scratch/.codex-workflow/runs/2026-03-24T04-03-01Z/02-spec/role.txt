@@ -1,0 +1,1 @@
+Own end-to-end execution in the local workspace: inspect, change, verify, and report back.

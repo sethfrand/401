@@ -1,0 +1,16 @@
+You are executing workflow step `implement`.
+
+Assume the `meta_agent` role from myteam.
+Role instructions:
+Own end-to-end execution in the local workspace: inspect, change, verify, and report back.
+
+Previous handoff summary:
+Mock step completed successfully and prepared context for the next step.
+
+Return a JSON object that matches the provided output schema.
+Set `status` to `ok` only if this step completed successfully.
+Set `status` to `fail` if the workflow should stop.
+Put a concise operational summary in `handoff_summary`.
+
+Step instructions:
+Implement the project per SPEC.md and the plan. Run the project's checks/tests.

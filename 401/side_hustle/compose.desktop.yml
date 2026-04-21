@@ -1,0 +1,12 @@
+services:
+  # Docker Desktop (macOS/Windows) often cannot provide /dev/net/tun to Linux
+  # containers. This override attempts to run Tailscale in userspace mode.
+  #
+  # Usage:
+  #   docker compose -f compose.yml -f compose.desktop.yml up -d
+  tailscale:
+    environment:
+      TS_USERSPACE: "true"
+    devices: []
+    cap_add: []
+

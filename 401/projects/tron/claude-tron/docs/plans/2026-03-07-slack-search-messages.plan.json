@@ -1,0 +1,155 @@
+{
+  "name": "Slack search.messages Integration",
+  "goal": "Replace client-side bot filtering with Slack's native search.messages API for server-side user filtering in get_robert_messages",
+  "design_file": "docs/plans/2026-03-07-slack-search-messages-design.md",
+  "tasks": [
+    {
+      "id": 1,
+      "name": "Add SLACK_USER_TOKEN and SLACK_ROBERT_USER_ID to config",
+      "description": "Add two new env vars to config.py ENV_DIRECT and update config test. No tests required for ENV_DIRECT mapping itself — covered by existing test update.",
+      "allowed_files": ["src/tron/config.py", "tests/test_config.py"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Add SLACK_USER_TOKEN and SLACK_ROBERT_USER_ID to ENV_DIRECT dict",
+          "expected": "Two new entries in ENV_DIRECT"
+        },
+        {
+          "description": "Update test_required_env_vars to include new env vars",
+          "expected": "Test asserts slack_user_token and slack_robert_user_id"
+        },
+        {
+          "description": "Run config tests",
+          "command": "python -m pytest tests/test_config.py -v",
+          "expected": "All tests pass"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/config.py tests/test_config.py"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Write tests for search_robert_messages (TDD RED)",
+      "description": "Write TestSearchRobertMessages class with 4 tests. Tests will fail because search_robert_messages doesn't exist yet.",
+      "allowed_files": ["tests/test_orchestrator_mcp.py"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Add SlackBot import to test file",
+          "expected": "from tron.slack_interface import SlackBot added"
+        },
+        {
+          "description": "Add TestSearchRobertMessages class with 4 tests",
+          "expected": "Class with test_search_robert_messages_returns_messages, test_search_robert_messages_filters_by_hours_back, test_search_robert_messages_fallback_without_user_token, test_get_robert_messages_uses_search"
+        },
+        {
+          "description": "Run tests to verify RED",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py::TestSearchRobertMessages -v 2>&1 | head -30",
+          "expected": "FAIL — SlackBot has no search_robert_messages method"
+        },
+        {
+          "description": "Stage test changes",
+          "command": "git add tests/test_orchestrator_mcp.py"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Implement SlackBot.search_robert_messages (TDD GREEN)",
+      "description": "Add user_token and robert_user_id params to SlackBot constructor. Implement search_robert_messages method with fallback.",
+      "allowed_files": ["src/tron/slack_interface.py"],
+      "depends_on": [2],
+      "steps": [
+        {
+          "description": "Add imports: math, time, datetime/timedelta",
+          "expected": "New imports at top of file"
+        },
+        {
+          "description": "Update SlackBot.__init__ with user_token and robert_user_id params",
+          "expected": "Constructor accepts and stores new params, creates _user_client if user_token provided"
+        },
+        {
+          "description": "Add search_robert_messages method after get_recent_messages",
+          "expected": "Method uses search.messages API with from:/in:/after: query, falls back to get_recent_messages"
+        },
+        {
+          "description": "Run tests to verify GREEN",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py::TestSearchRobertMessages -v",
+          "expected": "All 4 tests pass"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/slack_interface.py"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Wire callers — update get_robert_messages and both main() functions",
+      "description": "Update OrchestratorTools.get_robert_messages to call search_robert_messages. Update SlackBot construction in orchestrator_mcp.py main() and main.py to pass user_token and robert_user_id.",
+      "allowed_files": ["src/tron/orchestrator_mcp.py", "src/tron/main.py"],
+      "depends_on": [3],
+      "steps": [
+        {
+          "description": "Update OrchestratorTools.get_robert_messages to call self._slack.search_robert_messages",
+          "expected": "Method delegates to search_robert_messages instead of get_recent_messages"
+        },
+        {
+          "description": "Update orchestrator_mcp.py main() to read SLACK_USER_TOKEN and SLACK_ROBERT_USER_ID and pass to SlackBot",
+          "expected": "SlackBot constructed with user_token and robert_user_id"
+        },
+        {
+          "description": "Update main.py SlackBot construction to pass user_token and robert_user_id from config",
+          "expected": "SlackBot constructed with user_token and robert_user_id"
+        },
+        {
+          "description": "Run all orchestrator tests",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py -v",
+          "expected": "All tests pass"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/orchestrator_mcp.py src/tron/main.py"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Enhance debug_slack_connection with search API diagnostics",
+      "description": "Add search_api_available, search_messages_count, and search_robert_user_id to debug_slack_connection output. TDD: write tests first, then update implementation.",
+      "allowed_files": ["src/tron/orchestrator_mcp.py", "tests/test_orchestrator_mcp.py"],
+      "depends_on": [3],
+      "steps": [
+        {
+          "description": "Add two new tests to TestDebugSlackConnection: test_debug_slack_includes_search_diagnostics, test_debug_slack_no_user_token_search",
+          "expected": "Tests assert search_api_available, search_messages_count, search_robert_user_id in output"
+        },
+        {
+          "description": "Run tests to verify RED",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py::TestDebugSlackConnection -v",
+          "expected": "New tests FAIL"
+        },
+        {
+          "description": "Update debug_slack_connection method to include search API diagnostics",
+          "expected": "Method adds search_api_available, and if user_client available, runs test search query"
+        },
+        {
+          "description": "Run tests to verify GREEN",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py::TestDebugSlackConnection -v",
+          "expected": "All tests pass"
+        },
+        {
+          "description": "Run full test suite",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py -v",
+          "expected": "All tests pass"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/orchestrator_mcp.py tests/test_orchestrator_mcp.py"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+.git
+.next
+node_modules
+.codex
+.omx
+.myteam
+npm-debug.log
+Dockerfile*
+docker-compose*.yml

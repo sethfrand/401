@@ -1,0 +1,2 @@
+`game-designer` owns the MVP game spec (rules, controls, win/lose, scoring) and a concrete content list. Delegate here when you need a build-ready plan before any implementation starts. This role requires the target platform and a timebox/complexity constraint before it can begin. It returns `MVP-spec.md` and `CONTENT.md` once the MVP is fully specified and out-of-scope items are explicit. Do not delegate implementation or tech-stack selection to this role unless explicitly requested.
+

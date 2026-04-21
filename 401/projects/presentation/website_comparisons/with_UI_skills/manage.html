@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Project Atlas | Manage</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#mainContent">Skip to main content</a>
+
+    <div class="bg-glow bg-glow-a"></div>
+    <div class="bg-glow bg-glow-b"></div>
+
+    <header class="site-header">
+      <nav class="top-nav" aria-label="Main navigation">
+        <p class="logo">Project Atlas</p>
+        <div class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="projects.html">Projects</a>
+          <a href="manage.html" aria-current="page">Manage</a>
+          <a href="about.html">About</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="page-main" id="mainContent">
+      <section class="panel manage-panel" aria-labelledby="formHeading">
+        <h1 id="formHeading">Add New Project</h1>
+        <p class="subtitle">Use this form to add a new project or update an existing one.</p>
+
+        <form id="projectForm" novalidate>
+          <label for="title">Project Title</label>
+          <input id="title" name="title" type="text" placeholder="e.g. Fraud Detector v2" required />
+
+          <label for="category">Category</label>
+          <select id="category" name="category" required>
+            <option value="">Select category</option>
+            <option value="Data Science">Data Science</option>
+            <option value="AI">AI</option>
+            <option value="ML">ML</option>
+          </select>
+
+          <label for="techStack">Tech Stack</label>
+          <input
+            id="techStack"
+            name="techStack"
+            type="text"
+            placeholder="Python, Pandas, scikit-learn"
+            required
+          />
+
+          <label for="description">Description</label>
+          <textarea
+            id="description"
+            name="description"
+            rows="4"
+            placeholder="What did you build and why does it matter?"
+            required
+          ></textarea>
+
+          <label for="repoUrl">Repo URL</label>
+          <input id="repoUrl" name="repoUrl" type="url" placeholder="https://github.com/username/project" required />
+
+          <label for="demoUrl">Demo URL</label>
+          <input id="demoUrl" name="demoUrl" type="url" placeholder="https://project-demo.example.com" />
+
+          <label for="status">Status</label>
+          <select id="status" name="status" required>
+            <option value="">Select status</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+            <option value="Archived">Archived</option>
+          </select>
+
+          <label for="date">Date</label>
+          <input id="date" name="date" type="date" required />
+
+          <div class="button-row">
+            <button type="submit" id="saveBtn">Save Project</button>
+            <button type="button" id="cancelEditBtn" class="secondary" hidden>Cancel Edit</button>
+          </div>
+          <p id="formError" class="form-error" role="alert" aria-live="polite"></p>
+          <p id="formSuccess" class="form-success" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </main>
+
+    <script type="module" src="js/pages/manage-page.js"></script>
+  </body>
+</html>

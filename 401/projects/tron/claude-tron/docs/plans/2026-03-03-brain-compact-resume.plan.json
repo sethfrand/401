@@ -1,0 +1,118 @@
+{
+  "name": "Brain Compact-Resume",
+  "goal": "Replace brain restart-on-context-limit with resume+compact using fork_session=True",
+  "design_file": "",
+  "tasks": [
+    {
+      "id": 1,
+      "name": "Add _session_id and _resume_session_id to __init__",
+      "description": "Add two new instance variables to BrainClient.__init__: self._session_id: str | None = None and self._resume_session_id: str | None = None, after self._stop_event line.",
+      "allowed_files": ["src/tron/brain_client.py"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Add self._session_id and self._resume_session_id after self._stop_event = threading.Event() in __init__"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/brain_client.py"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Modify _brain_session() — resume params and ResultMessage capture",
+      "description": "Add resume_session_id: str | None = None parameter; import ResultMessage from claude_agent_sdk.types; conditionally construct ClaudeAgentOptions with resume+fork_session when resuming (skip system_prompt); capture session_id from ResultMessage in async for loop.",
+      "allowed_files": ["src/tron/brain_client.py"],
+      "depends_on": [1],
+      "steps": [
+        {
+          "description": "Update _brain_session signature to add resume_session_id: str | None = None"
+        },
+        {
+          "description": "Add ResultMessage to the SDK import inside _brain_session"
+        },
+        {
+          "description": "Make ClaudeAgentOptions construction conditional on resume_session_id"
+        },
+        {
+          "description": "Add ResultMessage isinstance check in async for loop to capture session_id"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/brain_client.py"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Modify _run_event_loop() to resume instead of break on clean exit",
+      "description": "Pass resume_session_id=self._resume_session_id to _brain_session. Replace 'break  # Clean exit' with: check _stop_event (break if set), check _session_id (set _resume_session_id, clear _session_id, reset attempt=0, log, continue), else break.",
+      "allowed_files": ["src/tron/brain_client.py"],
+      "depends_on": [2],
+      "steps": [
+        {
+          "description": "Pass resume_session_id=self._resume_session_id to _brain_session call in _run_event_loop"
+        },
+        {
+          "description": "Replace 'break  # Clean exit' with resume logic: stop_event check, session_id compaction branch, fallback break"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/brain_client.py"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Add was_compacted() method and reset resume state in restart()",
+      "description": "Add was_compacted() -> bool method that returns self._resume_session_id is not None. In restart(), add self._resume_session_id = None and self._session_id = None before self.shutdown().",
+      "allowed_files": ["src/tron/brain_client.py"],
+      "depends_on": [1],
+      "steps": [
+        {
+          "description": "Add was_compacted() method after needs_restart()"
+        },
+        {
+          "description": "Add reset of _resume_session_id and _session_id at top of restart()"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/brain_client.py"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Add restart logging to check_brain() in main.py",
+      "description": "After format_brain_restarted() post in check_brain(), add logger.info('Brain restarted fresh (compaction not possible)').",
+      "allowed_files": ["src/tron/main.py"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Add logger.info call after slack.post_message in the if success: block of check_brain()"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/main.py"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Add format_brain_compacted() to notifications.py",
+      "description": "Add format_brain_compacted() -> str function after format_brain_restarted(), returning a Slack message indicating context was compacted and resumed with no context lost.",
+      "allowed_files": ["src/tron/notifications.py"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Add format_brain_compacted() function after format_brain_restarted()"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/notifications.py"
+        }
+      ]
+    }
+  ]
+}

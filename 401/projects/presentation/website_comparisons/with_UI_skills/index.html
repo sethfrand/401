@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Project Atlas | Home</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#mainContent">Skip to main content</a>
+
+    <div class="bg-glow bg-glow-a"></div>
+    <div class="bg-glow bg-glow-b"></div>
+
+    <header class="site-header">
+      <nav class="top-nav" aria-label="Main navigation">
+        <p class="logo">Project Atlas</p>
+        <div class="nav-links">
+          <a href="index.html" aria-current="page">Home</a>
+          <a href="projects.html">Projects</a>
+          <a href="manage.html">Manage</a>
+          <a href="about.html">About</a>
+        </div>
+      </nav>
+
+      <section class="hero" aria-labelledby="homeHeading">
+        <div class="brand-wrap">
+          <p class="eyebrow">Student Portfolio Studio</p>
+          <h1 id="homeHeading">Data Science and AI Portfolio</h1>
+          <p class="subtitle">
+            Track and showcase your Data Science, AI, and ML projects with searchable cards,
+            status filters, and project details.
+          </p>
+        </div>
+        <div class="header-cards" id="dashboardStats" aria-label="Portfolio statistics">
+          <div class="header-card">
+            <p class="stat-label">Total Projects</p>
+            <p class="stat-value"><span id="totalProjects">0</span></p>
+          </div>
+          <div class="header-card">
+            <p class="stat-label">In Progress</p>
+            <p class="stat-value"><span id="activeProjects">0</span></p>
+          </div>
+          <div class="header-card">
+            <p class="stat-label">Completed</p>
+            <p class="stat-value"><span id="completedProjects">0</span></p>
+          </div>
+        </div>
+      </section>
+    </header>
+
+    <main class="page-main" id="mainContent">
+      <section class="panel" aria-labelledby="recentHeading">
+        <div class="list-header">
+          <div>
+            <h2 id="recentHeading">Recent Projects</h2>
+            <p class="results-meta">Top 3 newest portfolio entries</p>
+          </div>
+          <a class="button-link" href="projects.html">View All Projects</a>
+        </div>
+
+        <div id="recentProjects" class="project-grid" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <template id="recentProjectTemplate">
+      <article class="project-card">
+        <div class="card-top">
+          <h3 class="card-title"></h3>
+          <span class="badge category-badge"></span>
+        </div>
+        <p class="card-description"></p>
+        <p class="card-stack"></p>
+        <div class="meta-row">
+          <span class="badge status-badge"></span>
+          <time class="card-date"></time>
+        </div>
+        <div class="actions-row">
+          <a class="button-link view-project-link" href="projects.html">Open in Projects</a>
+        </div>
+      </article>
+    </template>
+
+    <script type="module" src="js/pages/home.js"></script>
+  </body>
+</html>

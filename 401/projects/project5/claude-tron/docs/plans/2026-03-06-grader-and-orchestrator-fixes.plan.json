@@ -1,0 +1,94 @@
+{
+  "name": "Grader JSON Parsing, Word-Ban Scoping, and Orchestrator PM Guidance",
+  "goal": "Fix grader timeout on invalid JSON, scope word-ban to proposed actions, and add PM workflow guidance to orchestrator CLAUDE.md",
+  "design_file": "docs/plans/2026-03-06-grader-and-orchestrator-fixes-design.md",
+  "tasks": [
+    {
+      "id": 1,
+      "name": "Add test for unescaped quotes in grader JSON (TDD RED)",
+      "description": "Add test_call_grader_handles_unescaped_quotes_in_json that mocks read_log_tail to return JSON with embedded unescaped quotes. Should fail against current implementation.",
+      "allowed_files": ["tests/test_orchestrator_mcp.py"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Add test_call_grader_handles_unescaped_quotes_in_json after line 631",
+          "expected": "Test added with unescaped quotes in mock JSON"
+        },
+        {
+          "description": "Run test to verify it fails (RED)",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py::TestPersistentGrader::test_call_grader_handles_unescaped_quotes_in_json -v",
+          "expected": "FAIL — JSONDecodeError caught silently, polls until timeout"
+        },
+        {
+          "description": "Stage test changes",
+          "command": "git add tests/test_orchestrator_mcp.py",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Implement lenient JSON extraction in _call_grader (TDD GREEN)",
+      "description": "Replace the JSONDecodeError pass with targeted field extraction via regex. Extract grade, approved, feedback individually when json.loads fails.",
+      "allowed_files": ["src/tron/orchestrator_mcp.py"],
+      "depends_on": [1],
+      "steps": [
+        {
+          "description": "Replace JSONDecodeError handler (lines 183-184) with targeted field extraction",
+          "expected": "Handler extracts grade/approved/feedback via individual regex patterns"
+        },
+        {
+          "description": "Run the new test to verify it passes (GREEN)",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py::TestPersistentGrader::test_call_grader_handles_unescaped_quotes_in_json -v",
+          "expected": "PASS"
+        },
+        {
+          "description": "Run all TestPersistentGrader tests to check for regressions",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py::TestPersistentGrader -v",
+          "expected": "All pass"
+        },
+        {
+          "description": "Stage implementation changes",
+          "command": "git add src/tron/orchestrator_mcp.py",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Scope grader word-ban to proposed actions only",
+      "description": "Replace the Automatic F-Grade Triggers section in grader_claude.md to scope banned terms to orchestrator-proposed actions, not descriptions of existing code. No tests required: pure documentation change.",
+      "allowed_files": ["src/brain/grader_claude.md"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Replace lines 24-41 of grader_claude.md with scoped word-ban section",
+          "expected": "Word-ban now distinguishes proposed actions from bug descriptions"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/brain/grader_claude.md",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Add worker objective construction guidance to orchestrator CLAUDE.md",
+      "description": "Add new section after PM Activation in orchestrator_claude.md instructing the brain to include PM workflow instructions in every worker objective. No tests required: pure documentation change.",
+      "allowed_files": ["src/brain/orchestrator_claude.md"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Insert Worker Objective Construction section after line 27",
+          "expected": "New section with PM instruction requirements and example format"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/brain/orchestrator_claude.md",
+          "expected": "Changes staged"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "name": "Slack Query MCP Tools",
+  "goal": "Add get_robert_messages and get_outstanding_directives MCP tools to orchestrator_mcp.py, initialize SlackBot in main(), and add 4 tests",
+  "design_file": "docs/plans/2026-03-07-slack-query-tools-design.md",
+  "tasks": [
+    {
+      "id": 1,
+      "name": "Edit orchestrator_mcp.py: DIRECTIVE_KEYWORDS, OrchestratorTools changes, MCP tools, main()",
+      "description": "Add DIRECTIVE_KEYWORDS frozenset after WORKER_COMMANDS. Add slack_bot=None param to OrchestratorTools.__init__ stored as self._slack. Add get_robert_messages(limit=20, hours_back=24) and get_outstanding_directives() methods. Register both as MCP tools in _create_mcp_server(). Update main() to read SLACK_BOT_TOKEN/SLACK_CHANNEL_ID env vars and create SlackBot if both present.",
+      "allowed_files": ["src/tron/orchestrator_mcp.py"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Add DIRECTIVE_KEYWORDS frozenset after WORKER_COMMANDS dict",
+          "expected": "Module-level frozenset with directive keywords"
+        },
+        {
+          "description": "Add slack_bot=None parameter to OrchestratorTools.__init__ and store as self._slack",
+          "expected": "self._slack = slack_bot at end of __init__"
+        },
+        {
+          "description": "Add get_robert_messages method: if self._slack is None return [], else compute oldest timestamp and call self._slack.get_recent_messages",
+          "expected": "Method with limit=20, hours_back=24 defaults"
+        },
+        {
+          "description": "Add get_outstanding_directives method: calls get_robert_messages(limit=100, hours_back=48), filters by DIRECTIVE_KEYWORDS, returns list of dicts with ts and text",
+          "expected": "Method returning filtered directive messages"
+        },
+        {
+          "description": "Register get_robert_messages as MCP tool with @mcp.tool() returning json.dumps",
+          "expected": "Tool registered in _create_mcp_server()"
+        },
+        {
+          "description": "Register get_outstanding_directives as MCP tool with @mcp.tool() returning json.dumps",
+          "expected": "Tool registered in _create_mcp_server()"
+        },
+        {
+          "description": "Update main() to read SLACK_BOT_TOKEN and SLACK_CHANNEL_ID env vars, create SlackBot if both non-empty, pass to OrchestratorTools",
+          "expected": "main() creates SlackBot conditionally and passes to OrchestratorTools constructor"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/orchestrator_mcp.py",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Add TestSlackTools tests and verify all pass",
+      "description": "Add TestSlackTools class with 4 tests to tests/test_orchestrator_mcp.py: test_get_robert_messages_returns_messages, test_get_robert_messages_respects_hours_back, test_get_outstanding_directives_filters_directives, test_get_robert_messages_returns_empty_when_slack_unavailable. Run full pytest suite.",
+      "allowed_files": ["tests/test_orchestrator_mcp.py"],
+      "depends_on": [1],
+      "steps": [
+        {
+          "description": "Add TestSlackTools class with 4 tests at end of file",
+          "expected": "4 tests covering messages, hours_back param, directive filtering, unavailable Slack"
+        },
+        {
+          "description": "Run full pytest suite",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py -v",
+          "expected": "All tests pass including 4 new TestSlackTools tests"
+        },
+        {
+          "description": "Stage test changes",
+          "command": "git add tests/test_orchestrator_mcp.py",
+          "expected": "Changes staged"
+        }
+      ]
+    }
+  ]
+}

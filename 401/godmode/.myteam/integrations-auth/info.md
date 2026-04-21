@@ -1,0 +1,2 @@
+Integrations/Auth owns provider connection flows (OAuth/device auth), permission scoping, and secure token lifecycle for each provider. Hand off when you need a connect/disconnect UX contract, scopes list, and token storage/refresh requirements. You will receive a per-provider auth plan plus configuration checklists and failure-mode mapping. Do not delegate backend schema or UI implementation to this role.
+

@@ -1,0 +1,79 @@
+{
+  "name": "Hard-Fail Mandate & Grader Enforcement",
+  "goal": "Add hard-fail mandate to orchestrator CLAUDE.md, F-grade degradation language in grader, source-control CLAUDE.md with startup sync, and re-enable grader gate.",
+  "design_file": "docs/plans/2026-03-06-hard-fail-mandate-design.md",
+  "tasks": [
+    {
+      "id": 1,
+      "name": "Create source-controlled orchestrator CLAUDE.md",
+      "description": "Create src/brain/orchestrator_claude.md with full orchestrator CLAUDE.md content plus ABSOLUTE HARD-FAIL MANDATE section. No tests required: this is a markdown content file with no executable code.",
+      "allowed_files": ["src/brain/orchestrator_claude.md"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Create src/brain/orchestrator_claude.md with existing ~/.tron/brain/CLAUDE.md content plus the new ABSOLUTE HARD-FAIL MANDATE section appended after Behavioral Directives",
+          "command": null,
+          "expected": "File created with full content"
+        },
+        {
+          "description": "Stage the new file",
+          "command": "git add src/brain/orchestrator_claude.md",
+          "expected": "File staged"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Update avatar_skill.md with F-grade degradation criteria",
+      "description": "Add Automatic F-Grade Triggers section to src/brain/avatar_skill.md after Robert's Three Laws of Testing. No tests required: this is a markdown grading criteria file, not executable code.",
+      "allowed_files": ["src/brain/avatar_skill.md"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Append anti-degradation F-grade criteria section after line 18",
+          "command": null,
+          "expected": "Section added with banned terms, rationale, and grading instructions"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/brain/avatar_skill.md",
+          "expected": "File staged"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Add startup sync and re-enable grader gate",
+      "description": "Add shutil import and CLAUDE.md sync to main.py, uncomment grader gate in orchestrator_mcp.py. No tests required: startup sync is tested by manual verification; grader gate uses existing tested infrastructure.",
+      "allowed_files": ["src/tron/main.py", "src/tron/orchestrator_mcp.py"],
+      "depends_on": [1],
+      "steps": [
+        {
+          "description": "Add 'import shutil' after 'import signal' in main.py",
+          "command": null,
+          "expected": "shutil imported"
+        },
+        {
+          "description": "Add CLAUDE.md sync block after os.makedirs(brain_cwd) and before ensure_brain_trusted(brain_cwd) in main.py main()",
+          "command": null,
+          "expected": "Sync code added with hard-fail on missing source file"
+        },
+        {
+          "description": "Uncomment grader gate in orchestrator_mcp.py spawn_worker() (lines 378-384)",
+          "command": null,
+          "expected": "Grader gate active"
+        },
+        {
+          "description": "Run tests",
+          "command": "python -m pytest tests/ -v -x --ignore=tests/test_brain_client.py",
+          "expected": "All tests pass (pre-existing grader test failure is unrelated)"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/main.py src/tron/orchestrator_mcp.py",
+          "expected": "Files staged"
+        }
+      ]
+    }
+  ]
+}

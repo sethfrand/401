@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="nebula">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Get in touch with Nova Chen for collaborations, speaking, or mentoring." />
+    <title>Contact — Nova Chen</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/css/styles.css" />
+  </head>
+  <body data-page="contact">
+    <canvas id="nebula-canvas" aria-hidden="true"></canvas>
+    <header class="site-header" id="top">
+      <a class="brand" href="index.html">
+        <span class="brand__mark">NC</span>
+        <span class="brand__text">Nova Chen</span>
+      </a>
+      <button class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="primary-nav">
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+        <span class="sr-only">Toggle navigation</span>
+      </button>
+      <nav class="site-nav" id="primary-nav" aria-label="Main navigation">
+        <ul>
+          <li><a href="index.html" data-nav="home">Home</a></li>
+          <li><a href="projects.html" data-nav="projects">Projects</a></li>
+          <li><a href="research.html" data-nav="research">Research</a></li>
+          <li><a href="about.html" data-nav="about">About</a></li>
+          <li><a href="sandbox.html" data-nav="sandbox">Sandbox</a></li>
+          <li><a href="contact.html" data-nav="contact">Contact</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main>
+      <section class="page-hero" aria-labelledby="contact-title">
+        <div data-reveal>
+          <p class="eyebrow">Collaborate</p>
+          <h1 id="contact-title">Let’s architect the next frontier</h1>
+          <p class="section__lead">Whether you’re building a new product, crafting curriculum, or planning a residency, Nova brings prototyping speed and research depth.</p>
+        </div>
+      </section>
+
+      <section class="section section--split">
+        <div class="contact-card" data-reveal>
+          <h2>Direct channels</h2>
+          <ul>
+            <li><span>Email</span><a href="mailto:hello@novalab.ai">hello@novalab.ai</a></li>
+            <li><span>Calendly</span><a href="#" data-link="calendly">Book 30-minute call</a></li>
+            <li><span>Office Hours</span>Fridays · 3–5 PM PST</li>
+          </ul>
+          <div class="social-icons" id="social-icons"></div>
+        </div>
+        <form class="contact-form" id="contact-form" novalidate data-reveal style="--delay:120ms">
+          <div class="field">
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" autocomplete="name" required />
+            <p class="field__error" data-error-for="name"></p>
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" autocomplete="email" required />
+            <p class="field__error" data-error-for="email"></p>
+          </div>
+          <div class="field">
+            <label for="topic">Collaboration focus</label>
+            <select id="topic" name="topic">
+              <option value="">Select an option</option>
+              <option value="product">Product concept</option>
+              <option value="research">Research partnership</option>
+              <option value="speaking">Speaking or teaching</option>
+              <option value="mentorship">Mentorship</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="message">Project details</label>
+            <textarea id="message" name="message" rows="5" required></textarea>
+            <p class="field__error" data-error-for="message"></p>
+          </div>
+          <button class="btn btn--primary" type="submit">Send message</button>
+          <p class="form-status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="section section--accent" aria-labelledby="newsletter-title">
+        <div class="cta" data-reveal>
+          <h2 id="newsletter-title">Subscribe to lab transmissions</h2>
+          <p>Quarterly missives including new prototypes, reading lists, and open source drops.</p>
+          <form class="inline-form" id="subscribe-form" novalidate>
+            <label class="sr-only" for="subscribe-email">Email</label>
+            <input type="email" id="subscribe-email" name="subscribe-email" placeholder="you@domain.com" required />
+            <button class="btn btn--secondary" type="submit">Join</button>
+            <p class="field__error" data-error-for="subscribe-email"></p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer" aria-label="Footer">
+      <div class="footer__primary">
+        <span class="brand__mark">NC</span>
+        <p>Nova Chen designs emergent AI experiences blending research, narrative, and speculative design.</p>
+      </div>
+      <ul class="footer__links">
+        <li><a href="mailto:hello@novalab.ai">hello@novalab.ai</a></li>
+        <li><a href="https://github.com/novalab" rel="noreferrer">GitHub</a></li>
+        <li><a href="https://dribbble.com/novalab" rel="noreferrer">Dribbble</a></li>
+        <li><a href="https://x.com/novalab" rel="noreferrer">X</a></li>
+      </ul>
+      <p class="footer__note">© <span id="year"></span> Nova Chen. Inspired by luminaries in responsible AI.</p>
+    </footer>
+
+    <script defer src="assets/js/data.js"></script>
+    <script defer src="assets/js/main.js"></script>
+  </body>
+</html>

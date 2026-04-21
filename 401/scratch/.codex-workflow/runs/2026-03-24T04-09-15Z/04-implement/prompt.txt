@@ -1,0 +1,23 @@
+You are executing workflow step `implement`.
+
+Assume the `meta_agent` role from myteam.
+Role instructions:
+Own end-to-end execution in the local workspace: inspect, change, verify, and report back.
+
+Previous handoff summary:
+Mock step completed successfully and prepared context for the next step.
+
+Return a JSON object that matches the provided output schema.
+Set `status` to `ok` only if this step completed successfully.
+Set `status` to `fail` if the workflow should stop.
+Put a concise operational summary in `handoff_summary`.
+
+Step instructions:
+Implement the tiny CLI and its automated test using the repo state, the spec, and the plan from prior steps.
+
+Requirements:
+- keep changes minimal and consistent with existing project conventions
+- create or update only the files needed for a hello CLI and its test
+- run the planned verification commands and fix straightforward failures
+
+Return status "fail" only if you hit a real blocker that prevents safe completion, and make the handoff_summary explicit about what remains.

@@ -1,0 +1,9 @@
+.venv/
+.idea/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Local app data (persistent storage for uploaded files)
+data/
+

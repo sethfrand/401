@@ -1,0 +1,16 @@
+{
+  "name": "ai-crawler-knowledge-graph",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Monorepo scaffold for an AI web crawler + knowledge graph",
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w server",
+    "dev:server": "npm run dev -w server",
+    "dev:web": "npm run dev -w web",
+    "build": "npm run build -w server && npm run build -w web"
+  }
+}

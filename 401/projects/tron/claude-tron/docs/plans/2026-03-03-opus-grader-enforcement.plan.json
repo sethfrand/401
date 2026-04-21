@@ -1,0 +1,137 @@
+{
+  "name": "Opus Grader Enforcement",
+  "goal": "Add an LLM grader that gates every spawn_worker and kill_worker call against Robert's avatar principles, requiring explicit grader approval before execution.",
+  "design_file": "docs/plans/2026-03-03-opus-grader-enforcement-design.md",
+  "tasks": [
+    {
+      "id": 1,
+      "name": "Create src/brain/avatar_skill.md",
+      "description": "Create the avatar decision skill file containing Robert's 6-point decision checklist and Three Laws of Testing. This file is loaded by the grader and injected into every grading prompt.",
+      "allowed_files": ["src/brain/avatar_skill.md"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Write src/brain/avatar_skill.md with the 6-point checklist and Three Laws of Testing",
+          "expected": "File created at src/brain/avatar_skill.md"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/brain/avatar_skill.md"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Add grader infrastructure to orchestrator_mcp.py",
+      "description": "Add GRADER_APPROVAL_TTL module constant, _load_avatar_skill() function, _call_grader() function, and _grader_state dict to OrchestratorTools.__init__. These are the building blocks for the grader methods.",
+      "allowed_files": ["src/tron/orchestrator_mcp.py"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Add GRADER_APPROVAL_TTL = 300 constant after WORKER_COMMANDS dict",
+          "expected": "Constant added at module level"
+        },
+        {
+          "description": "Add _load_avatar_skill() and _call_grader() module-level functions before class OrchestratorTools",
+          "expected": "Both functions defined at module level"
+        },
+        {
+          "description": "Add self._grader_state dict to OrchestratorTools.__init__",
+          "expected": "_grader_state initialized with spawn_approval=None and kill_approvals={}"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/orchestrator_mcp.py"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Add grade_spawn() and grade_kill() methods",
+      "description": "Add grade_spawn(objective, worker_type, worker_id, repo) and grade_kill(worker_id, original_objective, evidence) methods to OrchestratorTools. Each calls _call_grader() and stores the result in _grader_state. Returns JSON string of grade result.",
+      "allowed_files": ["src/tron/orchestrator_mcp.py"],
+      "depends_on": [2],
+      "steps": [
+        {
+          "description": "Add grade_spawn() method to OrchestratorTools, inserted before spawn_worker()",
+          "expected": "Method defined with objective, worker_type, worker_id, repo parameters"
+        },
+        {
+          "description": "Add grade_kill() method to OrchestratorTools, inserted after grade_spawn() and before spawn_worker()",
+          "expected": "Method defined with worker_id, original_objective, evidence parameters"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/orchestrator_mcp.py"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Add enforcement gates to spawn_worker() and kill_worker()",
+      "description": "Add grader enforcement gate at the top of spawn_worker() (5 checks: approval exists, approved, not expired, hash matches, consume). Update kill_worker() return type to str | dict and add 3-check gate (approval exists, approved, not expired, consume).",
+      "allowed_files": ["src/tron/orchestrator_mcp.py"],
+      "depends_on": [3],
+      "steps": [
+        {
+          "description": "Add GRADER_APPROVAL_TTL enforcement gate at top of spawn_worker() body, before ollama handling",
+          "expected": "Gate checks: approval exists, approved, not expired, hash matches, then consumes approval"
+        },
+        {
+          "description": "Update kill_worker() return type annotation to str | dict and add enforcement gate before session_name assignment",
+          "expected": "Gate checks: approval exists, approved, not expired, then consumes approval"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/orchestrator_mcp.py"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Add MCP wrapper tools in _create_mcp_server()",
+      "description": "Update kill_worker MCP wrapper to handle dict results with json.dumps(). Add grade_spawn and grade_kill @mcp.tool() wrappers that delegate to tools.grade_spawn() and tools.grade_kill().",
+      "allowed_files": ["src/tron/orchestrator_mcp.py"],
+      "depends_on": [4],
+      "steps": [
+        {
+          "description": "Update kill_worker MCP wrapper to check isinstance(result, dict) and return json.dumps(result) if so",
+          "expected": "kill_worker wrapper handles both str and dict return values"
+        },
+        {
+          "description": "Add grade_spawn @mcp.tool() wrapper after kill_worker wrapper, before return mcp",
+          "expected": "grade_spawn(objective, worker_type, worker_id, repo) delegates to tools.grade_spawn()"
+        },
+        {
+          "description": "Add grade_kill @mcp.tool() wrapper after grade_spawn, before return mcp",
+          "expected": "grade_kill(worker_id, original_objective, evidence) delegates to tools.grade_kill()"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/orchestrator_mcp.py"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Update src/brain/system_prompt.md",
+      "description": "Add grade_spawn and grade_kill tool documentation to Section 3 Action Tools (after send_to_worker, before Query Tools). Add safety rule 9: 'Every spawn requires grade_spawn approval. Every kill requires grade_kill approval. No exceptions.'",
+      "allowed_files": ["src/brain/system_prompt.md"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Insert grade_spawn and grade_kill tool documentation tables into Section 3 Action Tools, after send_to_worker and before '### Query Tools' heading",
+          "expected": "Both tools documented with parameter tables"
+        },
+        {
+          "description": "Add safety rule 9 after rule 8 in Section 6 Safety Rules",
+          "expected": "Rule 9 reads: 'Grader approval required. Every spawn requires grade_spawn approval. Every kill requires grade_kill approval. No exceptions.'"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/brain/system_prompt.md"
+        }
+      ]
+    }
+  ]
+}

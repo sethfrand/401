@@ -1,0 +1,90 @@
+{
+  "name": "Grader Startup Fix",
+  "goal": "Fix grader startup reliability with zombie detection, log truncation, and _grader_ready reset.",
+  "design_file": "docs/plans/2026-03-06-grader-startup-fix-design.md",
+  "tasks": [
+    {
+      "id": 1,
+      "name": "Write tests for grader lifecycle fixes",
+      "description": "Fix stale test expecting wrong command, update existing tests for new _is_grader_alive flow, add new tests for zombie detection, _grader_ready reset, and log truncation. TDD RED phase.",
+      "allowed_files": ["tests/test_orchestrator_mcp.py"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Fix test_ensure_grader_spawns_session to expect --no-plugins in command",
+          "command": "",
+          "expected": "Test updated"
+        },
+        {
+          "description": "Update test_ensure_grader_noop_if_ready to mock _is_grader_alive instead of has_session",
+          "command": "",
+          "expected": "Test updated"
+        },
+        {
+          "description": "Update test_ensure_grader_returns_false_on_spawn_failure for new flow with log truncation",
+          "command": "",
+          "expected": "Test updated"
+        },
+        {
+          "description": "Add test_ensure_grader_kills_zombie_and_respawns",
+          "command": "",
+          "expected": "Test added"
+        },
+        {
+          "description": "Add test_ensure_grader_resets_ready_flag_on_dead_process",
+          "command": "",
+          "expected": "Test added"
+        },
+        {
+          "description": "Add test_ensure_grader_truncates_log_before_spawn",
+          "command": "",
+          "expected": "Test added"
+        },
+        {
+          "description": "Run tests to verify RED phase (tests fail because implementation not changed yet)",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py::TestPersistentGrader -v -x 2>&1 | tail -20",
+          "expected": "Tests fail (AttributeError: _is_grader_alive not found or assertion failures)"
+        },
+        {
+          "description": "Stage test changes",
+          "command": "git add tests/test_orchestrator_mcp.py",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Implement _is_grader_alive and rewrite _ensure_grader",
+      "description": "Add _is_grader_alive method for zombie detection. Rewrite _ensure_grader with clean-slate lifecycle: zombie kill, log truncation, _grader_ready reset. TDD GREEN phase.",
+      "allowed_files": ["src/tron/orchestrator_mcp.py"],
+      "depends_on": [1],
+      "steps": [
+        {
+          "description": "Add _is_grader_alive method after __init__ and before _ensure_grader",
+          "command": "",
+          "expected": "Method added with tmux list-panes + pgrep liveness check"
+        },
+        {
+          "description": "Rewrite _ensure_grader with zombie detection, log truncation, and _grader_ready reset",
+          "command": "",
+          "expected": "Method rewritten with clean-slate lifecycle"
+        },
+        {
+          "description": "Run grader tests to verify GREEN phase",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py::TestPersistentGrader -v -x",
+          "expected": "All TestPersistentGrader tests pass"
+        },
+        {
+          "description": "Run full test suite",
+          "command": "python -m pytest tests/ -v -x --ignore=tests/test_brain_client.py",
+          "expected": "All tests pass (previous test_ensure_grader_spawns_session failure now fixed)"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/orchestrator_mcp.py",
+          "expected": "Changes staged"
+        }
+      ]
+    }
+  ]
+}

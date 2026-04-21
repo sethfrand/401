@@ -1,0 +1,1 @@
+(interactive mode) stderr is not captured; see terminal output

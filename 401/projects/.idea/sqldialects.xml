@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="SqlDialectMappings">
+    <file url="file://$PROJECT_DIR$/ruflo+myteam/ruflo/v2/src/api/database-schema.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/ruflo+myteam/ruflo/v2/src/db/hive-mind-schema.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/ruflo+myteam/ruflo/v3/@claude-flow/plugins/examples/ruvector/init-db.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/ruflo+myteam/ruflo/v3/@claude-flow/plugins/src/integrations/ruvector/migrations/001_create_extension.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/ruflo+myteam/ruflo/v3/@claude-flow/plugins/src/integrations/ruvector/migrations/002_create_vector_tables.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/ruflo+myteam/ruflo/v3/@claude-flow/plugins/src/integrations/ruvector/migrations/003_create_indices.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/ruflo+myteam/ruflo/v3/@claude-flow/plugins/src/integrations/ruvector/migrations/004_create_functions.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/ruflo+myteam/ruflo/v3/@claude-flow/plugins/src/integrations/ruvector/migrations/005_create_attention_functions.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/ruflo+myteam/ruflo/v3/@claude-flow/plugins/src/integrations/ruvector/migrations/006_create_gnn_functions.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/ruflo+myteam/ruflo/v3/@claude-flow/plugins/src/integrations/ruvector/migrations/007_create_hyperbolic_functions.sql" dialect="GenericSQL" />
+  </component>
+</project>

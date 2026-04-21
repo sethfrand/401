@@ -1,0 +1,24 @@
+You are executing workflow step `plan`.
+
+Assume the `agent-workflows/workflow-builder` role from myteam.
+Role instructions:
+Generate sequential workflow YAML (version: 1) with clear step ids, roles, and handoffs.
+
+Previous handoff summary:
+Mock step completed successfully and prepared context for the next step.
+
+Return a JSON object that matches the provided output schema.
+Set `status` to `ok` only if this step completed successfully.
+Set `status` to `fail` if the workflow should stop.
+Put a concise operational summary in `handoff_summary`.
+
+Step instructions:
+Turn the inspected repo state and implementation spec into a sequential execution plan for the tiny hello CLI task.
+
+The plan must:
+- identify the files most likely to be created or updated
+- order the implementation steps from setup through verification
+- name the concrete test or run commands to use
+- call out the smallest blocker if dependencies, permissions, or missing tooling prevent progress
+
+Write the handoff_summary so the implement step can execute immediately without re-planning.

@@ -1,0 +1,47 @@
+version: 1
+defaults:
+  sandbox: workspace-write
+steps:
+  - id: inspect
+    role: meta_agent
+    prompt: |
+      Inspect the repository against the brief "Build a tiny CLI that prints hello there and has a test."
+      Summarize the current structure, any existing CLI or test tooling, and any constraints or blockers.
+
+      In the handoff_summary, tell the spec step what already exists, what is missing, and which local commands or conventions look usable.
+
+  - id: spec
+    role: meta_agent
+    prompt: |
+      Convert the brief and the inspection handoff into a short SPEC.md at the repo root.
+      Include goals, non-goals, the minimum CLI behavior, the test requirement, file layout choices, and a definition of done.
+
+      Choose the simplest repo-local implementation path that fits the current project and name the verification command(s) implement should run.
+      In the handoff_summary, capture the required files, acceptance criteria, and verification commands for the next step.
+
+  - id: plan
+    role: agent-workflows/workflow-builder
+    prompt: |
+      Using SPEC.md and the prior handoff, produce a concise execution plan for the tiny CLI task.
+      Keep it sequential and implementation-ready: ordered edits, checkpoints, and the exact verification loop to use.
+
+      If the repo state or spec makes safe progress impossible, return status "fail".
+      Otherwise, in the handoff_summary, give implement the concrete order of work, files to touch, and commands to run.
+
+  - id: implement
+    role: meta_agent
+    prompt: |
+      Implement the CLI and test described in SPEC.md and the plan handoff.
+      Create or update the smallest set of files needed, then run the planned verification command(s) and fix failures until they pass or you hit a real blocker.
+
+      If blocked by missing dependencies, permissions, or unclear repo state, return status "fail" with the smallest actionable blocker.
+      In the handoff_summary, report what changed, where the CLI entry point and test live, and the verification results.
+
+  - id: verify
+    role: meta_agent
+    prompt: |
+      Re-run the full verification command(s) from the implement handoff from a clean starting point.
+      Confirm that the CLI prints "hello there" as specified and that the automated test passes.
+
+      Return status "fail" if verification does not pass.
+      In the handoff_summary, summarize pass/fail status, commands run, and any remaining risks or follow-up work.

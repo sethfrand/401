@@ -1,0 +1,62 @@
+{
+  "name": "Spinner Frame Filter",
+  "goal": "Filter Claude Code's terminal spinner frames from worker logs so the brain sees only substantive output",
+  "design_file": "docs/plans/2026-03-07-spinner-filter-design.md",
+  "tasks": [
+    {
+      "id": 1,
+      "name": "Add test for spinner line filtering (TDD RED)",
+      "description": "Add test_strips_spinner_lines that writes spinner frames mixed with real output to a log file and verifies read_log_tail strips the spinner lines. Should fail against current implementation.",
+      "allowed_files": ["tests/test_tmux_manager.py"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Add test_strips_spinner_lines after line 88 in TestReadLogTailAnsiStripping",
+          "expected": "Test added with spinner frames and real output assertions"
+        },
+        {
+          "description": "Run test to verify it fails (RED)",
+          "command": "python -m pytest tests/test_tmux_manager.py::TestReadLogTailAnsiStripping::test_strips_spinner_lines -v",
+          "expected": "FAIL — spinner lines present in output"
+        },
+        {
+          "description": "Stage test changes",
+          "command": "git add tests/test_tmux_manager.py",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Implement spinner filtering in _strip_ansi (TDD GREEN)",
+      "description": "Add _SPINNER_RE compiled regex and apply it in _strip_ansi between ANSI stripping and blank-line collapsing.",
+      "allowed_files": ["src/tron/tmux_manager.py"],
+      "depends_on": [1],
+      "steps": [
+        {
+          "description": "Add _SPINNER_RE compiled regex after _ANSI_RE on line 15",
+          "expected": "_SPINNER_RE defined at module level"
+        },
+        {
+          "description": "Apply _SPINNER_RE.sub in _strip_ansi between ANSI stripping and blank-line collapsing",
+          "expected": "_strip_ansi now strips spinner lines"
+        },
+        {
+          "description": "Run the new test to verify it passes (GREEN)",
+          "command": "python -m pytest tests/test_tmux_manager.py::TestReadLogTailAnsiStripping::test_strips_spinner_lines -v",
+          "expected": "PASS"
+        },
+        {
+          "description": "Run all TestReadLogTailAnsiStripping tests to check for regressions",
+          "command": "python -m pytest tests/test_tmux_manager.py::TestReadLogTailAnsiStripping -v",
+          "expected": "All pass"
+        },
+        {
+          "description": "Stage implementation changes",
+          "command": "git add src/tron/tmux_manager.py",
+          "expected": "Changes staged"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,236 @@
+{
+  "name": "Claude-Tron Phase 1-3",
+  "goal": "Build the claude-tron daemon with Slack bot, tmux worker management, SQLite state persistence, and brain integration",
+  "design_file": "docs/plans/2026-02-26-claude-tron-design.md",
+  "tasks": [
+    {
+      "id": 1,
+      "name": "Project Scaffolding",
+      "description": "Create pyproject.toml, Makefile, .env.example, .gitignore, config/tron.json, package init files, and data directory. Pure project configuration — no tests required.",
+      "allowed_files": [
+        "src/tron/__init__.py",
+        "src/tron/main.py",
+        "tests/__init__.py",
+        "pyproject.toml",
+        "Makefile",
+        ".env.example",
+        ".gitignore",
+        "config/tron.json"
+      ],
+      "depends_on": [],
+      "steps": [
+        {"description": "Create pyproject.toml with project metadata, dependencies (slack-sdk, slack-bolt), dev dependencies (pytest, pytest-mock), and setuptools config"},
+        {"description": "Create Makefile with install, test, and run targets"},
+        {"description": "Create .env.example documenting SLACK_BOT_TOKEN, SLACK_APP_TOKEN, SLACK_CHANNEL_ID, DB_PATH, POLL_INTERVAL_SECONDS"},
+        {"description": "Create .gitignore for __pycache__, .env, db files, egg-info, .venv, /tmp/tron-*"},
+        {"description": "Create config/tron.json with default poll_interval, heartbeat_interval, worker_stale_threshold, brain_heartbeat_timeout, max_worker_retries, machines list, tmp_dir, log_dir"},
+        {"description": "Create src/tron/__init__.py, src/tron/main.py (placeholder), and tests/__init__.py"},
+        {"description": "Create data/db directory", "command": "mkdir -p data/db"},
+        {"description": "Stage all files", "command": "git add pyproject.toml Makefile .env.example .gitignore config/tron.json src/tron/__init__.py src/tron/main.py tests/__init__.py"}
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Config Module",
+      "description": "Create config loader that reads config/tron.json, applies env var overrides (POLL_INTERVAL_SECONDS, HEARTBEAT_INTERVAL_SECONDS, DB_PATH), and loads env-only vars (SLACK_BOT_TOKEN, SLACK_APP_TOKEN, SLACK_CHANNEL_ID). Falls back to defaults if config file missing.",
+      "allowed_files": [
+        "src/tron/config.py",
+        "tests/test_config.py"
+      ],
+      "depends_on": [1],
+      "steps": [
+        {"description": "Write tests for config loading: loads JSON, env overrides JSON, missing config uses defaults, required env vars loaded", "command": "python -m pytest tests/test_config.py -v", "expected": "FAIL — ModuleNotFoundError"},
+        {"description": "Implement load_config with DEFAULTS dict, ENV_OVERRIDES mapping, and ENV_DIRECT mapping"},
+        {"description": "Run tests", "command": "python -m pytest tests/test_config.py -v", "expected": "All 4 tests pass"},
+        {"description": "Stage changes", "command": "git add src/tron/config.py tests/test_config.py"}
+      ]
+    },
+    {
+      "id": 3,
+      "name": "SlackBot Class",
+      "description": "Create SlackBot class with post_message (prefix + queue on failure), flush_queue (retry queued messages), get_recent_messages (filter bot messages), and is_reachable (auth_test). Uses slack-sdk WebClient.",
+      "allowed_files": [
+        "src/tron/slack_interface.py",
+        "tests/test_slack_interface.py"
+      ],
+      "depends_on": [1],
+      "steps": [
+        {"description": "Write tests for SlackBot: post_message returns ts, queues on failure, flush_queue retries, is_reachable true/false, get_recent_messages filters bot messages", "command": "python -m pytest tests/test_slack_interface.py -v", "expected": "FAIL — ModuleNotFoundError"},
+        {"description": "Implement SlackBot class with WebClient, [TRON] prefix, notification queue"},
+        {"description": "Run tests", "command": "python -m pytest tests/test_slack_interface.py -v", "expected": "All 6 tests pass"},
+        {"description": "Stage changes", "command": "git add src/tron/slack_interface.py tests/test_slack_interface.py"}
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Command Parsing",
+      "description": "Add parse_inbound_command function and SLASH_COMMANDS dict to slack_interface.py. Parses STATUS, HELP, STOP, PAUSE, RESUME, APPROVE <target>, REJECT <target>, DETAIL <target>, LOG <worker> [lines], OBJECTIVE <text>, and free text as message type. Case insensitive, strips / prefix.",
+      "allowed_files": [
+        "src/tron/slack_interface.py",
+        "tests/test_slack_interface.py"
+      ],
+      "depends_on": [3],
+      "steps": [
+        {"description": "Add TestParseInboundCommand tests: status, help, stop, pause, resume, approve/reject/detail with targets, log with default/custom lines, objective with text, free text as message, case insensitive, slash prefix stripped, empty string", "command": "python -m pytest tests/test_slack_interface.py::TestParseInboundCommand -v", "expected": "FAIL — ImportError"},
+        {"description": "Implement SLASH_COMMANDS dict, format_help_text, and parse_inbound_command with regex matching"},
+        {"description": "Run all slack_interface tests", "command": "python -m pytest tests/test_slack_interface.py -v", "expected": "All tests pass"},
+        {"description": "Stage changes", "command": "git add src/tron/slack_interface.py tests/test_slack_interface.py"}
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Slack Socket Handler",
+      "description": "Create SlackSocketHandler with daemon thread for Socket Mode WebSocket. Registers catch-all slash command handler and message handler. Queues parsed commands for main loop drain. Reconnects with exponential backoff on disconnect.",
+      "allowed_files": [
+        "src/tron/slack_commands.py",
+        "tests/test_slack_commands.py"
+      ],
+      "depends_on": [4],
+      "steps": [
+        {"description": "Write tests: drain_empty, drain_returns_items, drain_clears_queue, initial_state, stop_without_start, format_help_text contains all commands", "command": "python -m pytest tests/test_slack_commands.py -v", "expected": "FAIL — ModuleNotFoundError"},
+        {"description": "Implement SlackSocketHandler with queue, start (lazy import slack_bolt), drain, is_connected, seconds_since_disconnect, stop. Also format_help_text wrapper."},
+        {"description": "Run tests", "command": "python -m pytest tests/test_slack_commands.py -v", "expected": "All 6 tests pass"},
+        {"description": "Stage changes", "command": "git add src/tron/slack_commands.py tests/test_slack_commands.py"}
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Main Daemon Entry Point",
+      "description": "Implement TronDaemon class with main loop (poll Slack, flush queue, sleep), signal handlers (SIGTERM, SIGINT), and main() entry point. Wires together config, SlackBot, and SlackSocketHandler. Handles /help, /status, /stop, /pause, /resume commands.",
+      "allowed_files": [
+        "src/tron/main.py"
+      ],
+      "depends_on": [2, 5],
+      "steps": [
+        {"description": "Implement TronDaemon class with __init__, shutdown, poll_slack_commands, _handle_status, and run methods. Implement main() with logging setup, config loading, Slack bot creation, socket handler creation, signal registration, and daemon run."},
+        {"description": "Stage changes", "command": "git add src/tron/main.py"}
+      ]
+    },
+    {
+      "id": 7,
+      "name": "SQLite Database Schema",
+      "description": "Create init_db function that creates 5 tables (objectives, tasks, workers, events, brain_state) with WAL mode and busy_timeout=1000. Brain_state is a singleton row (id=1). Idempotent via CREATE TABLE IF NOT EXISTS.",
+      "allowed_files": [
+        "src/tron/db.py",
+        "tests/test_db.py"
+      ],
+      "depends_on": [1],
+      "steps": [
+        {"description": "Write tests: creates_all_tables, wal_mode_enabled, busy_timeout_set, idempotent, brain_state_singleton", "command": "python -m pytest tests/test_db.py -v", "expected": "FAIL — ModuleNotFoundError"},
+        {"description": "Implement init_db with SCHEMA constant and brain_state singleton INSERT OR IGNORE"},
+        {"description": "Run tests", "command": "python -m pytest tests/test_db.py -v", "expected": "All 5 tests pass"},
+        {"description": "Stage changes", "command": "git add src/tron/db.py tests/test_db.py"}
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Worker Registry",
+      "description": "Create WorkerRegistry class with CRUD operations for objectives (create, get_active, complete), tasks (create, get_pending, update_status), workers (register, get, update_status, get_running), and events (log, get_recent). Backed by SQLite connection from init_db.",
+      "allowed_files": [
+        "src/tron/worker_registry.py",
+        "tests/test_worker_registry.py"
+      ],
+      "depends_on": [7],
+      "steps": [
+        {"description": "Write tests: create/get/complete objectives, create/get_pending/assign tasks, register/update/get_running workers, log/get_recent events", "command": "python -m pytest tests/test_worker_registry.py -v", "expected": "FAIL — ModuleNotFoundError"},
+        {"description": "Implement WorkerRegistry with row_factory=sqlite3.Row and CRUD methods for all 4 entity types"},
+        {"description": "Run tests", "command": "python -m pytest tests/test_worker_registry.py -v", "expected": "All 10 tests pass"},
+        {"description": "Stage changes", "command": "git add src/tron/worker_registry.py tests/test_worker_registry.py"}
+      ]
+    },
+    {
+      "id": 9,
+      "name": "tmux Manager",
+      "description": "Create TmuxManager class wrapping tmux CLI commands: has_session, spawn_session (new-session + pipe-pane for logging), kill_session, send_keys (text + Enter with 0.2s delay), get_log_path, read_log_tail, get_log_mtime.",
+      "allowed_files": [
+        "src/tron/tmux_manager.py",
+        "tests/test_tmux_manager.py"
+      ],
+      "depends_on": [1],
+      "steps": [
+        {"description": "Write tests with mocked subprocess.run: has_session true/false, spawn_session (2 calls: new-session + pipe-pane), kill_session, send_keys (2 calls: text + Enter)", "command": "python -m pytest tests/test_tmux_manager.py -v", "expected": "FAIL — ModuleNotFoundError"},
+        {"description": "Implement TmuxManager with subprocess.run calls for each tmux command, log_dir mkdir, and log file helpers"},
+        {"description": "Run tests", "command": "python -m pytest tests/test_tmux_manager.py -v", "expected": "All 5 tests pass"},
+        {"description": "Stage changes", "command": "git add src/tron/tmux_manager.py tests/test_tmux_manager.py"}
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Slack Notifications",
+      "description": "Create notification formatter functions for worker/brain/system events: format_worker_spawned, format_worker_completed, format_worker_failed, format_heartbeat, format_brain_restarted, format_objective_received, format_task_progress, format_plan_ready, format_blocked.",
+      "allowed_files": [
+        "src/tron/notifications.py",
+        "tests/test_notifications.py"
+      ],
+      "depends_on": [1],
+      "steps": [
+        {"description": "Write tests for all format functions: worker_spawned includes id/type/objective, worker_completed includes summary, worker_failed includes attempts, heartbeat includes workers/objective/progress, brain_restarted includes count, objective_received includes text, task_progress includes current/total/description", "command": "python -m pytest tests/test_notifications.py -v", "expected": "FAIL — ModuleNotFoundError"},
+        {"description": "Implement all format functions with Slack markdown formatting"},
+        {"description": "Run tests", "command": "python -m pytest tests/test_notifications.py -v", "expected": "All 7 tests pass"},
+        {"description": "Stage changes", "command": "git add src/tron/notifications.py tests/test_notifications.py"}
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Brain System Prompt",
+      "description": "Create the brain's system prompt markdown document defining its role, communication protocol (decision files, task ledger), safety rules, and heartbeat mechanism. Documentation artifact — no tests required.",
+      "allowed_files": [
+        "src/brain/system_prompt.md"
+      ],
+      "depends_on": [1],
+      "steps": [
+        {"description": "Create src/brain/ directory", "command": "mkdir -p src/brain"},
+        {"description": "Write system_prompt.md covering: role (orchestrator, never writes code), receiving messages (tmux stdin), sending decisions (JSON files to /tmp/tron/brain-decisions/), task ledger format, safety rules, heartbeat protocol"},
+        {"description": "Stage changes", "command": "git add src/brain/system_prompt.md"}
+      ]
+    },
+    {
+      "id": 12,
+      "name": "Brain Monitor",
+      "description": "Create BrainMonitor class that checks brain heartbeat freshness, detects when brain session is gone or stale, and handles restart logic with kill + respawn via TmuxManager. Tracks restart count.",
+      "allowed_files": [
+        "src/tron/brain_monitor.py",
+        "tests/test_brain_monitor.py"
+      ],
+      "depends_on": [9],
+      "steps": [
+        {"description": "Write tests with mocked TmuxManager: is_alive (no file, fresh, stale), needs_restart (session gone, heartbeat stale, alive), restart increments count", "command": "python -m pytest tests/test_brain_monitor.py -v", "expected": "FAIL — ModuleNotFoundError"},
+        {"description": "Implement BrainMonitor with heartbeat file reading, timeout comparison, needs_restart combining session check + heartbeat check, restart with kill + spawn"},
+        {"description": "Run tests", "command": "python -m pytest tests/test_brain_monitor.py -v", "expected": "All 6 tests pass"},
+        {"description": "Stage changes", "command": "git add src/tron/brain_monitor.py tests/test_brain_monitor.py"}
+      ]
+    },
+    {
+      "id": 13,
+      "name": "File-Based Communication Protocol",
+      "description": "Create file protocol functions: write_decision (timestamped JSON files), read_pending_decisions (read + delete), read_task_ledger, write_worker_spec, read_worker_spec. Decisions are consumed (deleted) on read.",
+      "allowed_files": [
+        "src/tron/protocol.py",
+        "tests/test_protocol.py"
+      ],
+      "depends_on": [1],
+      "steps": [
+        {"description": "Write tests: write and read decision, decisions cleared after read, multiple decisions, read nonexistent ledger, read valid ledger, write and read worker spec, read nonexistent spec", "command": "python -m pytest tests/test_protocol.py -v", "expected": "FAIL — ModuleNotFoundError"},
+        {"description": "Implement protocol functions with Path.mkdir, timestamped filenames, sorted read order, os.remove after consumption"},
+        {"description": "Run tests", "command": "python -m pytest tests/test_protocol.py -v", "expected": "All 7 tests pass"},
+        {"description": "Stage changes", "command": "git add src/tron/protocol.py tests/test_protocol.py"}
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Integrate Brain + Protocol into Daemon",
+      "description": "Update main.py TronDaemon to accept and use WorkerRegistry, TmuxManager, BrainMonitor, and protocol module. Add check_brain, process_brain_decisions, check_workers, and post_heartbeat to the main loop. Wire up /status, /detail, /log, /objective, /approve, /reject commands. Update main() to create all components.",
+      "allowed_files": [
+        "src/tron/main.py"
+      ],
+      "depends_on": [6, 8, 12, 13],
+      "steps": [
+        {"description": "Update TronDaemon.__init__ to accept db_conn, tmux_manager, brain_monitor, registry parameters and initialize /tmp/tron subdirectories"},
+        {"description": "Add check_brain(), process_brain_decisions(), check_workers(), post_heartbeat() methods to TronDaemon"},
+        {"description": "Update poll_slack_commands to handle /status (real data), /detail, /log, /objective, /approve, /reject"},
+        {"description": "Update main() to create init_db, TmuxManager, WorkerRegistry, BrainMonitor and pass to TronDaemon"},
+        {"description": "Stage changes", "command": "git add src/tron/main.py"}
+      ]
+    }
+  ]
+}

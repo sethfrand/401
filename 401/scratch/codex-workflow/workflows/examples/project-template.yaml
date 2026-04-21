@@ -1,0 +1,45 @@
+version: 1
+defaults:
+  sandbox: workspace-write
+steps:
+  - id: inspect
+    role: meta_agent
+    prompt: |
+      Inspect the repository and summarize:
+      - existing code and directories
+      - existing build/test tooling
+      - any obvious constraints or missing deps
+
+      If the repository is empty, say so in the handoff_summary and return status "ok".
+
+  - id: spec
+    role: meta_agent
+    prompt: |
+      Convert the user's project brief into a short spec in SPEC.md at repo root:
+      - goals, non-goals
+      - key features (MVP first)
+      - tech choices and constraints
+      - definition of done
+
+  - id: plan
+    role: agent-workflows/workflow-builder
+    prompt: |
+      Create a concrete implementation plan based on SPEC.md:
+      - ordered steps with checkpoints
+      - verification commands to run
+      - identify blockers early (deps, permissions, unclear requirements)
+
+  - id: implement
+    role: meta_agent
+    prompt: |
+      Implement the project per SPEC.md and the plan.
+      Run verification commands and fix failures until green.
+
+      If external access or destructive actions are required, stop and report the smallest approval needed.
+
+  - id: verify
+    role: meta_agent
+    prompt: |
+      Re-run the full verification command(s) from scratch.
+      Summarize results and remaining risks/TODOs.
+

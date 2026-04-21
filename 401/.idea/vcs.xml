@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="VcsDirectoryMappings">
+    <mapping directory="$PROJECT_DIR$/myteam-opencode/opencode" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/myteam/myteam" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/myteam_role&amp;skill_builder/myteam" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/myteam_scratch/myteam" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/omc-team-demo" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/omc/oh-my-codex" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/projects/claud_source/claw-code" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/projects/project2/terminal_coding_agents/claude_code" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/projects/project2/terminal_coding_agents/codex" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/projects/project2/terminal_coding_agents/codex/codex" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/projects/project5/claude-tron" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/projects/ruflo/ruflo" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/projects/tron/claude-tron" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/projects/tron/myteam/myteam" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/roster" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/roster/rosters" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/scratch/agent_workflows" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/workflow/agent_workflows" vcs="Git" />
+  </component>
+</project>

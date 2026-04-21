@@ -1,0 +1,185 @@
+{
+  "name": "Operator Configurability",
+  "goal": "Replace all hardcoded Robert references with configurable OPERATOR_NAME and add 5-point AUTONOMY_LEVEL scale",
+  "design_file": "docs/plans/2026-03-10-operator-configurability-design.md",
+  "tasks": [
+    {
+      "id": 1,
+      "name": "config.py — Add OPERATOR_NAME, AUTONOMY_LEVEL, rename SLACK_ROBERT_USER_ID",
+      "description": "Add new env vars to ENV_DIRECT and DEFAULTS, rename SLACK_ROBERT_USER_ID to SLACK_OPERATOR_USER_ID with backward-compat fallback.",
+      "allowed_files": ["src/tron/config.py", "tests/test_config.py"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Write tests for new env vars and backward-compat fallback",
+          "command": "python -m pytest tests/test_config.py -v",
+          "expected": "New tests FAIL, existing renamed test FAILS"
+        },
+        {
+          "description": "Add OPERATOR_NAME, AUTONOMY_LEVEL to DEFAULTS and ENV_DIRECT. Replace SLACK_ROBERT_USER_ID with SLACK_OPERATOR_USER_ID. Add backward-compat fallback in load_config().",
+          "command": "python -m pytest tests/test_config.py -v",
+          "expected": "All tests pass"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/config.py tests/test_config.py",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Brain prompt templates — Replace Robert with {OPERATOR_NAME}",
+      "description": "No tests required: pure text replacement in Markdown files (no executable code). Replace all Robert references with {OPERATOR_NAME} placeholder. Add {AUTONOMY_LEVEL} directive block to system_prompt.md.",
+      "allowed_files": ["src/brain/system_prompt.md", "src/brain/orchestrator_claude.md", "src/brain/avatar_skill.md", "src/brain/grader_claude.md"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Replace all Robert occurrences with {OPERATOR_NAME} in system_prompt.md (10 occurrences). Add autonomy directive block at end.",
+          "command": "grep -c Robert src/brain/system_prompt.md",
+          "expected": "0 (all replaced)"
+        },
+        {
+          "description": "Replace all Robert occurrences with {OPERATOR_NAME} in orchestrator_claude.md (18 occurrences)",
+          "command": "grep -c Robert src/brain/orchestrator_claude.md",
+          "expected": "0 (all replaced)"
+        },
+        {
+          "description": "Replace all Robert occurrences with {OPERATOR_NAME} in avatar_skill.md (2 occurrences)",
+          "command": "grep -c Robert src/brain/avatar_skill.md",
+          "expected": "0 (all replaced)"
+        },
+        {
+          "description": "Replace all Robert occurrences with {OPERATOR_NAME} in grader_claude.md (1 occurrence)",
+          "command": "grep -c Robert src/brain/grader_claude.md",
+          "expected": "0 (all replaced)"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/brain/system_prompt.md src/brain/orchestrator_claude.md src/brain/avatar_skill.md src/brain/grader_claude.md",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "slack_interface.py — Rename robert → operator",
+      "description": "Rename robert_user_id param to operator_user_id, rename search_robert_messages to search_operator_messages. Update corresponding tests.",
+      "allowed_files": ["src/tron/slack_interface.py", "tests/test_orchestrator_mcp.py"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Update tests: rename all search_robert_messages, _robert_user_id, get_robert_messages references to operator equivalents",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py -v -k 'operator or robert' 2>&1 | tail -20",
+          "expected": "Tests FAIL (old method names)"
+        },
+        {
+          "description": "Rename in slack_interface.py: robert_user_id → operator_user_id, search_robert_messages → search_operator_messages, update error message",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py -v -k 'operator' 2>&1 | tail -20",
+          "expected": "Renamed tests pass"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/slack_interface.py tests/test_orchestrator_mcp.py",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "brain_client.py — Use operator_name in tool guard message",
+      "description": "Add operator_name parameter to BrainClient, use in memory-gate denial message.",
+      "allowed_files": ["src/tron/brain_client.py", "tests/test_brain_client.py"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Add test for operator_name in denial message",
+          "command": "python -m pytest tests/test_brain_client.py -v -k 'operator_name'",
+          "expected": "FAIL (BrainClient doesn't accept operator_name yet)"
+        },
+        {
+          "description": "Add operator_name param to BrainClient.__init__, store as self._operator_name, use in _tool_guard_logic denial message",
+          "command": "python -m pytest tests/test_brain_client.py -v",
+          "expected": "All tests pass"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/brain_client.py tests/test_brain_client.py",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "orchestrator_mcp.py — Rename methods, add operator_name for grader",
+      "description": "Rename get_robert_messages → get_operator_messages, add operator_name to OrchestratorTools for grader prompts, update MCP server startup.",
+      "allowed_files": ["src/tron/orchestrator_mcp.py", "tests/test_orchestrator_mcp.py"],
+      "depends_on": [3],
+      "steps": [
+        {
+          "description": "Update remaining tests in test_orchestrator_mcp.py for renamed methods and operator_name param",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py -v 2>&1 | tail -20",
+          "expected": "Some tests FAIL (old method names in orchestrator_mcp.py)"
+        },
+        {
+          "description": "Rename get_robert_messages → get_operator_messages, add operator_name to __init__, update grader prompts, update MCP server main(), update diagnostics key",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py -v",
+          "expected": "All tests pass"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/orchestrator_mcp.py tests/test_orchestrator_mcp.py",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "main.py — Template substitution, directive message, wiring",
+      "description": "Add _substitute_prompt helper, apply to all brain prompt load points and CLAUDE.md copies, update SlackBot and BrainClient instantiation, fix directive confirmation message.",
+      "allowed_files": ["src/tron/main.py", "tests/test_daemon.py"],
+      "depends_on": [1, 2, 3, 4],
+      "steps": [
+        {
+          "description": "Add test for directive confirmation using operator name from config",
+          "command": "python -m pytest tests/test_daemon.py::TestDirectiveConfirmation -v",
+          "expected": "FAIL (main.py still uses hardcoded Robert)"
+        },
+        {
+          "description": "Add _substitute_prompt helper, apply to all prompt loads and CLAUDE.md copies, update SlackBot/BrainClient wiring, fix directive message",
+          "command": "python -m pytest tests/test_daemon.py -v",
+          "expected": "All tests pass"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/main.py tests/test_daemon.py",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": ".env.example and README — Documentation updates",
+      "description": "No tests required: documentation-only changes. Add OPERATOR_NAME, AUTONOMY_LEVEL, SLACK_OPERATOR_USER_ID to .env.example. Add Configuration section to README.",
+      "allowed_files": [".env.example", "README.md"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Add OPERATOR_NAME, AUTONOMY_LEVEL, SLACK_OPERATOR_USER_ID to .env.example with comments",
+          "command": "grep OPERATOR .env.example",
+          "expected": "OPERATOR_NAME and SLACK_OPERATOR_USER_ID lines present"
+        },
+        {
+          "description": "Add Configuration section to README with autonomy scale table",
+          "command": "grep -c 'Autonomy Level' README.md",
+          "expected": "1 (section exists)"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add .env.example README.md",
+          "expected": "Changes staged"
+        }
+      ]
+    }
+  ]
+}

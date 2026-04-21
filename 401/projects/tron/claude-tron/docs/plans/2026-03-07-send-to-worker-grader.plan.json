@@ -1,0 +1,60 @@
+{
+  "name": "Send-to-Worker Grader Validation",
+  "goal": "Add grader validation to send_to_worker so the brain cannot send messages that contradict the robertpowers workflow",
+  "design_file": "docs/plans/2026-03-07-send-to-worker-grader-design.md",
+  "tasks": [
+    {
+      "id": 1,
+      "name": "Add grader validation tests for send_to_worker",
+      "description": "Add TestSendToWorkerGrader class with tests for approval, rejection, grader failure, and workflow-specific prompt content.",
+      "allowed_files": ["tests/test_orchestrator_mcp.py"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Add TestSendToWorkerGrader class with test_send_approved_by_grader, test_send_rejected_by_grader, test_send_grader_failure_blocks_message, test_send_grader_prompt_includes_workflow_rules.",
+          "expected": "Four new tests added"
+        },
+        {
+          "description": "Run tests to verify RED",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py::TestSendToWorkerGrader -v 2>&1 | tail -15",
+          "expected": "FAIL — send_to_worker doesn't call _call_grader"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add tests/test_orchestrator_mcp.py"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Add grader validation to send_to_worker implementation",
+      "description": "Add inline grader check to send_to_worker method with workflow-specific system prompt. Update MCP wrapper return type.",
+      "allowed_files": ["src/tron/orchestrator_mcp.py"],
+      "depends_on": [1],
+      "steps": [
+        {
+          "description": "Replace send_to_worker method body: add grader check with workflow-specific system prompt before tmux.send_keys. Return error dict on rejection. Update return type to str | dict.",
+          "expected": "Method checks grader before delivering message"
+        },
+        {
+          "description": "Update MCP wrapper return type from str to str | dict",
+          "expected": "Wrapper matches implementation return type"
+        },
+        {
+          "description": "Run tests to verify GREEN",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py::TestSendToWorkerGrader -v",
+          "expected": "All 4 tests pass"
+        },
+        {
+          "description": "Run full test suite",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py -v",
+          "expected": "All tests pass"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/orchestrator_mcp.py"
+        }
+      ]
+    }
+  ]
+}

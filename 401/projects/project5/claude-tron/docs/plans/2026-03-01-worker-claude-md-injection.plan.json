@@ -1,0 +1,103 @@
+{
+  "name": "Worker CLAUDE.md Injection",
+  "goal": "Inject a standard boilerplate CLAUDE.md into worker repos that lack one, so PM activation finds a compliant file and skips modifications.",
+  "design_file": "docs/plans/2026-03-01-worker-claude-md-injection-design.md",
+  "tasks": [
+    {
+      "id": 1,
+      "name": "Create boilerplate template file and validation test",
+      "description": "Create src/tron/templates/worker_claude_md.md with PM activation boilerplate (workflow requirement + 8 directives). Write validation test confirming template exists and contains all expected content.",
+      "allowed_files": [
+        "src/tron/templates/worker_claude_md.md",
+        "tests/test_worker_claude_md_template.py"
+      ],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Create src/tron/templates/ directory and write worker_claude_md.md with workflow requirement blockquote and all 8 numbered behavioral directives"
+        },
+        {
+          "description": "Write tests/test_worker_claude_md_template.py with 3 tests: template exists, contains workflow requirement, contains all 8 directive names"
+        },
+        {
+          "description": "Run validation tests",
+          "command": "python -m pytest tests/test_worker_claude_md_template.py -v",
+          "expected": "3 tests PASS"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/templates/worker_claude_md.md tests/test_worker_claude_md_template.py"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Implement _ensure_claude_md method with TDD",
+      "description": "Write tests for _ensure_claude_md (injection when missing, no-op when present), then implement the method on OrchestratorTools. Uses pathlib for package-relative template loading. Failures log warnings but never block spawn.",
+      "allowed_files": [
+        "src/tron/orchestrator_mcp.py",
+        "tests/test_orchestrator_mcp.py"
+      ],
+      "depends_on": [1],
+      "steps": [
+        {
+          "description": "Add TestEnsureClaudeMd class to tests/test_orchestrator_mcp.py with 2 tests: injects template when missing, no-op when existing"
+        },
+        {
+          "description": "Run tests to verify RED",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py::TestEnsureClaudeMd -v",
+          "expected": "FAIL — AttributeError: 'OrchestratorTools' object has no attribute '_ensure_claude_md'"
+        },
+        {
+          "description": "Implement _ensure_claude_md method on OrchestratorTools class, after ensure_worker_trusted method"
+        },
+        {
+          "description": "Run tests to verify GREEN",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py::TestEnsureClaudeMd -v",
+          "expected": "2 tests PASS"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/orchestrator_mcp.py tests/test_orchestrator_mcp.py"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Wire _ensure_claude_md into spawn pipeline with TDD",
+      "description": "Write integration test verifying spawn_worker calls _ensure_claude_md before tmux spawn. Add Stage 0 call to spawn_worker method. Run full test suite to verify no regressions.",
+      "allowed_files": [
+        "src/tron/orchestrator_mcp.py",
+        "tests/test_orchestrator_mcp.py"
+      ],
+      "depends_on": [2],
+      "steps": [
+        {
+          "description": "Add test_spawn_calls_ensure_claude_md_before_tmux to TestSpawnWorker class — uses call ordering to verify _ensure_claude_md runs before tmux.spawn_session"
+        },
+        {
+          "description": "Run test to verify RED",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py::TestSpawnWorker::test_spawn_calls_ensure_claude_md_before_tmux -v",
+          "expected": "FAIL — _ensure_claude_md not called during spawn"
+        },
+        {
+          "description": "Add Stage 0 call to spawn_worker: self._ensure_claude_md(repo) before Stage 1 (ensure trust)"
+        },
+        {
+          "description": "Run test to verify GREEN",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py::TestSpawnWorker::test_spawn_calls_ensure_claude_md_before_tmux -v",
+          "expected": "PASS"
+        },
+        {
+          "description": "Run full test suite for regressions",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py tests/test_worker_claude_md_template.py -v",
+          "expected": "All tests PASS"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/orchestrator_mcp.py tests/test_orchestrator_mcp.py"
+        }
+      ]
+    }
+  ]
+}

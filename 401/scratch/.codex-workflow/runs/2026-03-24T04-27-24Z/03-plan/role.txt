@@ -1,0 +1,1 @@
+Generate sequential workflow YAML (version: 1) with clear step ids, roles, and handoffs.

@@ -1,0 +1,105 @@
+{
+  "name": "Remove Fallback Patterns",
+  "goal": "Remove all error-swallowing fallback patterns from 3 functions, replacing them with hard crashes per the hard-fail mandate",
+  "design_file": "docs/plans/2026-03-07-remove-fallback-patterns-design.md",
+  "tasks": [
+    {
+      "id": 1,
+      "name": "Remove fallbacks from search_robert_messages",
+      "description": "Replace fallback-to-get_recent_messages with RuntimeError on missing config, remove try/except around search API call.",
+      "allowed_files": ["src/tron/slack_interface.py", "tests/test_orchestrator_mcp.py"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Update test_search_robert_messages_fallback_without_user_token to assert RuntimeError raised instead of fallback behavior. Rename to test_search_robert_messages_raises_without_user_token.",
+          "expected": "Test asserts pytest.raises(RuntimeError)"
+        },
+        {
+          "description": "Run test to verify RED",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py::TestSearchRobertMessages::test_search_robert_messages_raises_without_user_token -v 2>&1 | tail -10",
+          "expected": "FAIL — method still falls back"
+        },
+        {
+          "description": "Update search_robert_messages: replace fallback return with raise RuntimeError, remove try/except, update docstring",
+          "expected": "Missing config raises RuntimeError, API exceptions propagate"
+        },
+        {
+          "description": "Run tests to verify GREEN",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py::TestSearchRobertMessages -v",
+          "expected": "All 4 tests pass"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/slack_interface.py tests/test_orchestrator_mcp.py"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Remove fallback from get_recent_messages",
+      "description": "Remove try/except that catches API exceptions and returns []. Let exceptions propagate.",
+      "allowed_files": ["src/tron/slack_interface.py", "tests/test_slack_interface.py"],
+      "depends_on": [1],
+      "steps": [
+        {
+          "description": "Add test_get_recent_messages_raises_on_api_failure to TestSlackBot in test_slack_interface.py",
+          "expected": "Test mocks conversations_history to raise, asserts exception propagates"
+        },
+        {
+          "description": "Run test to verify RED",
+          "command": "python -m pytest tests/test_slack_interface.py::TestSlackBot::test_get_recent_messages_raises_on_api_failure -v 2>&1 | tail -10",
+          "expected": "FAIL — method catches exception and returns []"
+        },
+        {
+          "description": "Remove try/except from get_recent_messages, keep the list comprehension",
+          "expected": "Method body is just the API call + list comprehension, no exception handling"
+        },
+        {
+          "description": "Run tests to verify GREEN",
+          "command": "python -m pytest tests/test_slack_interface.py -v",
+          "expected": "All tests pass"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/slack_interface.py tests/test_slack_interface.py"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Remove fallback from _load_avatar_skill",
+      "description": "Remove try/except that catches FileNotFoundError and returns hardcoded fallback string. Let FileNotFoundError propagate.",
+      "allowed_files": ["src/tron/orchestrator_mcp.py", "tests/test_orchestrator_mcp.py"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Add TestLoadAvatarSkill class with test_load_avatar_skill_raises_on_missing_file",
+          "expected": "Test patches Path to nonexistent location, asserts FileNotFoundError"
+        },
+        {
+          "description": "Run test to verify RED",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py::TestLoadAvatarSkill -v 2>&1 | tail -10",
+          "expected": "FAIL — function catches error and returns fallback string"
+        },
+        {
+          "description": "Remove try/except from _load_avatar_skill, update docstring",
+          "expected": "Function is just: return skill_path.read_text()"
+        },
+        {
+          "description": "Run tests to verify GREEN",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py::TestLoadAvatarSkill -v",
+          "expected": "All tests pass"
+        },
+        {
+          "description": "Run full test suite",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py tests/test_slack_interface.py -v",
+          "expected": "All tests pass"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/orchestrator_mcp.py tests/test_orchestrator_mcp.py"
+        }
+      ]
+    }
+  ]
+}

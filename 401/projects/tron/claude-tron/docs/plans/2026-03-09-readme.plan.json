@@ -1,0 +1,26 @@
+{
+  "name": "README",
+  "goal": "Replace 2-line README.md with comprehensive documentation covering philosophy, architecture, Slack setup, installation, commands, and development",
+  "design_file": "docs/plans/2026-03-09-readme-design.md",
+  "tasks": [
+    {
+      "id": 1,
+      "name": "Write README.md",
+      "description": "Replace entire README.md with full documentation. No tests required: documentation-only change.",
+      "allowed_files": ["README.md"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Replace README.md contents with full documentation from plan",
+          "command": "Write README.md",
+          "expected": "README.md contains all sections: philosophy, architecture, prerequisites, Slack setup, installation, running, commands, development"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add README.md",
+          "expected": "Changes staged"
+        }
+      ]
+    }
+  ]
+}

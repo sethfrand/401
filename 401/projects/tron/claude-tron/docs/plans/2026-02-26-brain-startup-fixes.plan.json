@@ -1,0 +1,103 @@
+{
+  "name": "Brain Startup Fixes",
+  "goal": "Make the brain start working by fixing launch command, increasing liveness timeout, appending logs, and removing stale heartbeat instructions",
+  "design_file": "docs/plans/2026-02-26-brain-startup-fixes-design.md",
+  "tasks": [
+    {
+      "id": 1,
+      "name": "Increase Default Timeout to 5 Minutes",
+      "description": "Change brain_monitor.py timeout_seconds default from 60 to 300. No tests required: test fixture overrides this default with timeout_seconds=5.",
+      "allowed_files": ["src/tron/brain_monitor.py"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Change timeout_seconds default from 60 to 300",
+          "command": "edit src/tron/brain_monitor.py line 20",
+          "expected": "File saved"
+        },
+        {
+          "description": "Run brain monitor tests to verify no regressions",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/test_brain_monitor.py -v",
+          "expected": "7 passed"
+        },
+        {
+          "description": "Stage changes",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && git add src/tron/brain_monitor.py",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Change Log Capture to Append Mode",
+      "description": "Change tmux_manager.py pipe-pane from 'cat >' to 'cat >>' so log history survives restarts. No tests required: subprocess is mocked in tests.",
+      "allowed_files": ["src/tron/tmux_manager.py"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Change cat > to cat >> in pipe-pane command",
+          "command": "edit src/tron/tmux_manager.py line 42",
+          "expected": "File saved"
+        },
+        {
+          "description": "Run tmux manager tests to verify no regressions",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/test_tmux_manager.py -v",
+          "expected": "6 passed"
+        },
+        {
+          "description": "Stage changes",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && git add src/tron/tmux_manager.py",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Fix Brain Launch Command",
+      "description": "Update check_brain() in main.py to read system_prompt.md and pass it via -p flag with shlex.quote(). Add shlex import. No tests required: main.py has no unit tests, integration-tested manually.",
+      "allowed_files": ["src/tron/main.py"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Add shlex import to main.py",
+          "command": "edit src/tron/main.py imports",
+          "expected": "File saved"
+        },
+        {
+          "description": "Replace check_brain method with version that reads system prompt and passes via -p",
+          "command": "edit src/tron/main.py check_brain method",
+          "expected": "File saved"
+        },
+        {
+          "description": "Run full test suite to check for import errors",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/ -v",
+          "expected": "73 passed"
+        },
+        {
+          "description": "Stage changes",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && git add src/tron/main.py",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Remove Stale Heartbeat Section from System Prompt",
+      "description": "Remove the ## Heartbeat section from system_prompt.md since liveness is now detected via log mtime. No tests required: documentation file.",
+      "allowed_files": ["src/brain/system_prompt.md"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Remove lines 82-84 (blank line + Heartbeat heading + heartbeat instructions)",
+          "command": "edit src/brain/system_prompt.md",
+          "expected": "File saved"
+        },
+        {
+          "description": "Stage changes",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && git add src/brain/system_prompt.md",
+          "expected": "Changes staged"
+        }
+      ]
+    }
+  ]
+}

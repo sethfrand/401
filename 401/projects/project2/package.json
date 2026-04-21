@@ -1,0 +1,14 @@
+{
+  "name": "natural-language-terminal-cli",
+  "version": "0.1.0",
+  "description": "Deterministic natural-language to terminal plan preview engine.",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test tests/unit/**/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

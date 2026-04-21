@@ -1,0 +1,69 @@
+version: 1
+defaults:
+  sandbox: workspace-write
+steps:
+  - id: inspect
+    role: meta_agent
+    prompt: |
+      Inspect the repository and summarize the current structure, any existing language or tooling choices, and the smallest viable path to add a tiny CLI that prints hello and has an automated test.
+
+      Identify the concrete files or directories that already exist for source code, packaging, and tests. If the repository is empty, say so explicitly and note that the workflow should create a minimal project structure.
+
+      Put the repo state, constraints, and recommended implementation direction into `handoff_summary`.
+
+      Return status "fail" only if the repository state makes safe progress impossible.
+
+  - id: spec
+    role: meta_agent
+    prompt: |
+      Convert the project brief into a short implementation spec for this repository.
+
+      Define:
+      - the CLI entrypoint and exact expected output
+      - the language/runtime and test approach that best fit the repository, or the smallest local default if the repo is empty
+      - the files that need to be created or updated
+      - the definition of done, including at least one automated test
+
+      Write the spec to `SPEC.md` at the repo root when appropriate. In `handoff_summary`, capture the key implementation decisions and any assumptions the planning step must honor.
+
+      Return status "fail" only if requirements are too unclear or the repository prevents a safe spec.
+
+  - id: plan
+    role: agent-workflows/workflow-builder
+    prompt: |
+      Using the current repository state, the previous handoff summary, and `SPEC.md` if it exists, produce a concrete implementation plan for the hello CLI.
+
+      The plan must include:
+      - ordered implementation steps
+      - exact verification commands to run
+      - any assumptions about tooling or dependencies
+      - the minimum acceptable deliverable for this brief
+
+      Keep the plan operational and concise so the next step can execute it directly. Put the ordered checkpoints and verification commands into `handoff_summary`.
+
+      Return status "fail" only if there is a concrete blocker that prevents implementation.
+
+  - id: implement
+    role: meta_agent
+    prompt: |
+      Implement the project described by the spec and plan.
+
+      Deliver a tiny CLI that prints hello, add at least one automated test, and run the planned verification commands. If the repository is empty, create the minimal source and test structure needed for a clean implementation.
+
+      Update any supporting files required to run the CLI or tests, but keep the scope minimal. In `handoff_summary`, report what was built, the key files changed, the commands run, and any remaining issues.
+
+      Return status "fail" only if implementation or verification cannot be completed safely in the current workspace.
+
+  - id: verify
+    role: meta_agent
+    prompt: |
+      Re-run the full verification from a clean starting point using the implemented project state.
+
+      Confirm that:
+      - the CLI prints the expected hello output
+      - the automated test passes
+      - any essential run instructions are clear from the repository contents
+
+      In `handoff_summary`, report the commands executed, whether they passed, and any residual risks or TODOs.
+
+      Return status "fail" if the project does not meet the brief.

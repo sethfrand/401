@@ -1,0 +1,11 @@
+{
+  "name": "ready-on-start",
+  "event": "startup",
+  "matcher": "*",
+  "command": [
+    "sh",
+    "-c",
+    "LOG=\"${TMPDIR:-/tmp}/codex-startup-hook.log\"; TS=\"$(date '+%Y-%m-%d %H:%M:%S %z')\"; if [ -f \"AGENTS.md\" ] && myteam get-role main >/dev/null 2>&1; then printf '%s ready-on-start: Ready (AGENTS startup check passed)\\n' \"$TS\" >> \"$LOG\"; if command -v osascript >/dev/null 2>&1; then osascript -e 'display notification \"Ready\" with title \"Codex Startup\"' >/dev/null 2>&1 || true; fi; else printf '%s ready-on-start: skipped (AGENTS startup check failed)\\n' \"$TS\" >> \"$LOG\"; fi"
+  ],
+  "on_failure": "continue"
+}

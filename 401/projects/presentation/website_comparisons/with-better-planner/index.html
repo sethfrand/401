@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Student Data Science & AI Projects</title>
+    <meta
+      name="description"
+      content="A student-built data science and AI projects studio showcasing applied machine learning, research, and experimentation."
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600;700&family=Manrope:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="hero">
+      <nav class="nav">
+        <a class="logo" href="#">Maya Patel · DS/AI Studio</a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links">
+          Menu
+        </button>
+        <div id="nav-links" class="nav-links">
+          <a href="#about">About</a>
+          <a href="#projects">Projects</a>
+          <a href="#pipeline">Pipeline</a>
+          <a href="#skills">Skills</a>
+          <a href="#resume">Resume</a>
+          <a href="#contact">Contact</a>
+        </div>
+        <a class="btn btn-outline" href="#contact">Start a collab</a>
+      </nav>
+      <div class="hero-content">
+        <div class="hero-text">
+          <p class="eyebrow">Student · Data Science · AI</p>
+          <h1>
+            A living studio for data science projects, applied research, and AI
+            product experiments.
+          </h1>
+          <p class="subhead">
+            I build end-to-end projects that turn messy datasets into useful
+            insights and prototypes. This site tracks the full journey: problem,
+            method, model, and impact.
+          </p>
+          <div class="hero-actions">
+            <a class="btn" href="#projects">Explore projects</a>
+            <a class="btn btn-ghost" href="#resume">Download resume</a>
+          </div>
+          <div class="quick-stats">
+            <div>
+              <span class="stat">14</span>
+              <span class="label">Projects shipped</span>
+            </div>
+            <div>
+              <span class="stat">6</span>
+              <span class="label">Research tracks</span>
+            </div>
+            <div>
+              <span class="stat">2</span>
+              <span class="label">Industry labs</span>
+            </div>
+          </div>
+        </div>
+        <div class="hero-card">
+          <div class="card-header">
+            <h3>Current Focus</h3>
+            <span class="pill">Spring 2026</span>
+          </div>
+          <ul class="focus-list">
+            <li>LLM tutoring assistant for STEM courses</li>
+            <li>Energy demand forecasting for smart campuses</li>
+            <li>Responsible AI evaluation benchmarks</li>
+          </ul>
+          <div class="hero-card-footer">
+            <p>Open to research collaborations and internships.</p>
+            <a class="text-link" href="#contact">Reach out →</a>
+          </div>
+          <div class="hero-card-grid">
+            <div>
+              <span class="label">Most used stack</span>
+              <span class="stat-mini">Python · PyTorch</span>
+            </div>
+            <div>
+              <span class="label">Latest win</span>
+              <span class="stat-mini">1st place: Campus AI Hack</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section id="about" class="section">
+        <div class="section-title">
+          <p class="eyebrow">About</p>
+          <h2>Hi, I'm Maya — a data science student who turns data into clarity.</h2>
+        </div>
+        <div class="about-grid">
+          <p>
+            I study data science and artificial intelligence, with a focus on
+            applied machine learning, product analytics, and human-centered AI.
+            I'm especially interested in deploying models that actually help
+            people make better decisions.
+          </p>
+          <p>
+            This portfolio keeps everything I work on in one place: class
+            projects, hackathon prototypes, and independent research. Each
+            project includes context, approach, and what I learned.
+          </p>
+          <p>
+            My workflow blends research rigor with product intuition. I document
+            datasets, evaluation plans, and experiments so anyone can follow the
+            thinking behind each result.
+          </p>
+        </div>
+      </section>
+
+      <section id="projects" class="section alt">
+        <div class="section-title">
+          <p class="eyebrow">Projects</p>
+          <h2>Featured work</h2>
+        </div>
+        <div class="projects-grid">
+          <article class="project-card">
+            <div class="project-tag">NLP · LLMs</div>
+            <h3>Classroom Copilot</h3>
+            <p>
+              An LLM-powered Q&A assistant that explains lecture material,
+              provides summaries, and generates practice quizzes from class
+              notes.
+            </p>
+            <ul class="project-meta">
+              <li>RAG pipeline · Vector DB</li>
+              <li>Evaluation with human feedback</li>
+            </ul>
+            <a class="text-link" href="#contact">Request demo →</a>
+          </article>
+          <article class="project-card">
+            <div class="project-tag">Forecasting</div>
+            <h3>City Energy Pulse</h3>
+            <p>
+              Forecasted hourly energy demand using gradient boosting and
+              sequence models, with interpretability dashboards for policy teams.
+            </p>
+            <ul class="project-meta">
+              <li>XGBoost · LSTM · SHAP</li>
+              <li>MAE improved by 18%</li>
+            </ul>
+            <a class="text-link" href="#contact">See report →</a>
+          </article>
+          <article class="project-card">
+            <div class="project-tag">Computer Vision</div>
+            <h3>Wildlife Watch</h3>
+            <p>
+              Built a wildlife monitoring pipeline that detects rare species in
+              camera trap footage and alerts conservationists in real time.
+            </p>
+            <ul class="project-meta">
+              <li>YOLOv8 · Edge deployment</li>
+              <li>Latency reduced to 120ms</li>
+            </ul>
+            <a class="text-link" href="#contact">View dataset →</a>
+          </article>
+          <article class="project-card">
+            <div class="project-tag">Product Analytics</div>
+            <h3>Retention Signals</h3>
+            <p>
+              Modeled churn for a campus mobility app and surfaced actionable
+              user segments with clear retention playbooks.
+            </p>
+            <ul class="project-meta">
+              <li>CatBoost · Feature store</li>
+              <li>Lifted retention by 9%</li>
+            </ul>
+            <a class="text-link" href="#contact">See findings →</a>
+          </article>
+          <article class="project-card">
+            <div class="project-tag">Responsible AI</div>
+            <h3>Fairness Scorecards</h3>
+            <p>
+              Designed bias audits for classification models and built a
+              reporting template for stakeholders.
+            </p>
+            <ul class="project-meta">
+              <li>Fairlearn · Model cards</li>
+              <li>Policy-ready summaries</li>
+            </ul>
+            <a class="text-link" href="#contact">Download template →</a>
+          </article>
+          <article class="project-card">
+            <div class="project-tag">Data Visualization</div>
+            <h3>Metro Health Map</h3>
+            <p>
+              Interactive dashboard mapping public health trends across
+              neighborhoods with accessible data storytelling.
+            </p>
+            <ul class="project-meta">
+              <li>Plotly · Leaflet</li>
+              <li>3 agencies onboarded</li>
+            </ul>
+            <a class="text-link" href="#contact">View dashboard →</a>
+          </article>
+        </div>
+      </section>
+
+      <section id="pipeline" class="section">
+        <div class="section-title">
+          <p class="eyebrow">Pipeline</p>
+          <h2>How I move from idea to deployment</h2>
+        </div>
+        <div class="pipeline-grid">
+          <article class="pipeline-card">
+            <span class="pill">01</span>
+            <h3>Problem framing</h3>
+            <p>
+              Define the stakeholders, metrics, and constraints before touching
+              data. I draft a crisp problem statement and success criteria.
+            </p>
+          </article>
+          <article class="pipeline-card">
+            <span class="pill">02</span>
+            <h3>Data intelligence</h3>
+            <p>
+              Audit data quality, build documentation, and create baselines.
+              Every dataset gets a lineage note and risk checklist.
+            </p>
+          </article>
+          <article class="pipeline-card">
+            <span class="pill">03</span>
+            <h3>Model craft</h3>
+            <p>
+              Train, validate, and stress-test models with a reproducible
+              notebook stack. I prioritize interpretability over hype.
+            </p>
+          </article>
+          <article class="pipeline-card">
+            <span class="pill">04</span>
+            <h3>Launch + learn</h3>
+            <p>
+              Pair prototypes with impact measurement, clear stakeholder comms,
+              and a roadmap for iteration.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="skills" class="section">
+        <div class="section-title">
+          <p class="eyebrow">Skills</p>
+          <h2>Tools and capabilities</h2>
+        </div>
+        <div class="skills-grid">
+          <div class="skill-block">
+            <h3>Machine Learning</h3>
+            <p>Modeling, evaluation, feature engineering, experimentation.</p>
+            <div class="pill-group">
+              <span>Scikit-learn</span>
+              <span>PyTorch</span>
+              <span>XGBoost</span>
+              <span>SHAP</span>
+            </div>
+          </div>
+          <div class="skill-block">
+            <h3>Data Engineering</h3>
+            <p>Cleaning, pipelines, dashboards, data validation.</p>
+            <div class="pill-group">
+              <span>Python</span>
+              <span>SQL</span>
+              <span>dbt</span>
+              <span>Airflow</span>
+            </div>
+          </div>
+          <div class="skill-block">
+            <h3>Product & Research</h3>
+            <p>Experiment design, storytelling, responsible AI practices.</p>
+            <div class="pill-group">
+              <span>Metric design</span>
+              <span>Ethics reviews</span>
+              <span>UX research</span>
+            </div>
+          </div>
+          <div class="skill-block highlight">
+            <h3>Studio Snapshot</h3>
+            <p>What I track to keep every project on course.</p>
+            <ul class="skill-metrics">
+              <li><strong>8</strong> ongoing experiments</li>
+              <li><strong>24</strong> validated baselines</li>
+              <li><strong>11</strong> stakeholder interviews</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="resume" class="section alt">
+        <div class="section-title">
+          <p class="eyebrow">Resume</p>
+          <h2>Resume / CV</h2>
+        </div>
+        <div class="resume-card">
+          <div>
+            <h3>Download the latest PDF</h3>
+            <p>
+              Updated February 2026. Includes coursework, experience, and
+              publications.
+            </p>
+          </div>
+          <a class="btn" href="assets/Maya-Patel-Resume.pdf" download>Download Resume</a>
+        </div>
+      </section>
+
+      <section id="contact" class="section">
+        <div class="section-title">
+          <p class="eyebrow">Contact</p>
+          <h2>Let's build something together.</h2>
+        </div>
+        <div class="contact-grid">
+          <div>
+            <p>
+              Interested in collaborations, internships, or sharing feedback on
+              any project? I'd love to connect.
+            </p>
+            <div class="contact-details">
+              <div>
+                <span>Email</span>
+                <a href="mailto:hello@mayapatel.ai">hello@mayapatel.ai</a>
+              </div>
+              <div>
+                <span>LinkedIn</span>
+                <a href="https://www.linkedin.com" target="_blank" rel="noreferrer">linkedin.com/in/mayapatel</a>
+              </div>
+              <div>
+                <span>GitHub</span>
+                <a href="https://github.com" target="_blank" rel="noreferrer">github.com/mayapatel</a>
+              </div>
+            </div>
+          </div>
+          <form class="contact-form">
+            <label>
+              Name
+              <input type="text" placeholder="Your name" />
+            </label>
+            <label>
+              Email
+              <input type="email" placeholder="you@example.com" />
+            </label>
+            <label>
+              Message
+              <textarea rows="4" placeholder="How can we work together?"></textarea>
+            </label>
+            <button class="btn" type="button">Send Message</button>
+            <p class="form-note">Form is a design placeholder (no backend).</p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>© 2026 Maya Patel. Built for data science and AI storytelling.</p>
+    </footer>
+    <script>
+      const toggle = document.querySelector(".menu-toggle");
+      const nav = document.querySelector(".nav-links");
+      if (toggle && nav) {
+        toggle.addEventListener("click", () => {
+          const isOpen = nav.classList.toggle("open");
+          toggle.setAttribute("aria-expanded", isOpen);
+        });
+      }
+    </script>
+  </body>
+</html>

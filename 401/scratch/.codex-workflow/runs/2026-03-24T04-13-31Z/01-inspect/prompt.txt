@@ -1,0 +1,18 @@
+You are executing workflow step `inspect`.
+
+Assume the `meta_agent` role from myteam.
+Role instructions:
+Own end-to-end execution in the local workspace: inspect, change, verify, and report back.
+
+Return a JSON object that matches the provided output schema.
+Set `status` to `ok` only if this step completed successfully.
+Set `status` to `fail` if the workflow should stop.
+Put a concise operational summary in `handoff_summary`.
+
+Step instructions:
+Inspect the repository and summarize:
+- existing code and directories
+- existing build/test tooling
+- any obvious constraints or missing deps
+
+If the repository is empty, say so in the handoff_summary and return status "ok".

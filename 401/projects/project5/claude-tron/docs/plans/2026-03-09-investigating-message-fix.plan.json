@@ -1,0 +1,65 @@
+{
+  "name": "Investigating Message Fix",
+  "goal": "Remove spammy 'Investigating' special-case and let execution_complete workers use normal check-in flow with 120s cadence",
+  "design_file": "docs/plans/2026-03-09-investigating-message-fix-design.md",
+  "tasks": [
+    {
+      "id": 1,
+      "name": "Update tests for execution_complete check-in behavior",
+      "description": "Replace test_execution_complete_without_done_flags_slack with two new tests: one verifying normal check-in treatment and one verifying cadence dedup",
+      "allowed_files": ["tests/test_daemon.py"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Replace test_execution_complete_without_done_flags_slack (lines 324-343) with test_execution_complete_uses_normal_checkin and test_execution_complete_respects_cadence",
+          "command": null,
+          "expected": null
+        },
+        {
+          "description": "Run tests to verify they fail (RED)",
+          "command": "python -m pytest tests/test_daemon.py::TestProactiveCheckin::test_execution_complete_uses_normal_checkin tests/test_daemon.py::TestProactiveCheckin::test_execution_complete_respects_cadence -v",
+          "expected": "FAIL — current code has Investigating special case"
+        },
+        {
+          "description": "Stage test changes",
+          "command": "git add tests/test_daemon.py",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Remove special-case block and fix cadence value",
+      "description": "Change execution_complete cadence from 0 to 120 and delete the special-case block at lines 478-483",
+      "allowed_files": ["src/tron/main.py"],
+      "depends_on": [1],
+      "steps": [
+        {
+          "description": "Change execution_complete cadence from 0 to 120 at line 54",
+          "command": null,
+          "expected": null
+        },
+        {
+          "description": "Delete the if stage == 'execution_complete' block at lines 478-483",
+          "command": null,
+          "expected": null
+        },
+        {
+          "description": "Run TestProactiveCheckin tests to verify GREEN",
+          "command": "python -m pytest tests/test_daemon.py::TestProactiveCheckin -v",
+          "expected": "All tests pass"
+        },
+        {
+          "description": "Run full daemon test suite",
+          "command": "python -m pytest tests/test_daemon.py -v",
+          "expected": "All tests pass"
+        },
+        {
+          "description": "Stage implementation changes",
+          "command": "git add src/tron/main.py",
+          "expected": "Changes staged"
+        }
+      ]
+    }
+  ]
+}

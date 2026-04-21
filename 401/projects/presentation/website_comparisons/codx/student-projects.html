@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Student Data Science + AI Projects</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600&family=DM+Serif+Display&display=swap');
+
+    :root {
+      --ink: #1b1b1f;
+      --paper: #f5f1ea;
+      --accent: #ff6b3d;
+      --accent-2: #0d5f6f;
+      --muted: #6e6e76;
+      --card: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: "Space Grotesk", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(900px 500px at 10% -10%, #ffe6d8 0%, transparent 60%),
+        radial-gradient(800px 500px at 110% 20%, #d6f0f0 0%, transparent 55%),
+        var(--paper);
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      display: grid;
+      gap: 28px;
+    }
+
+    header {
+      display: grid;
+      gap: 10px;
+    }
+
+    h1 {
+      font-family: "DM Serif Display", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: 0.4px;
+      margin: 0;
+    }
+
+    .sub {
+      color: var(--muted);
+      margin: 0;
+      max-width: 60ch;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 6px 6px 0 rgba(0,0,0,0.08);
+    }
+
+    form {
+      display: grid;
+      gap: 12px;
+    }
+
+    .row {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    }
+
+    label {
+      font-size: 14px;
+      color: var(--muted);
+      display: grid;
+      gap: 6px;
+    }
+
+    input, textarea, select {
+      font: inherit;
+      padding: 10px 12px;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    textarea { min-height: 90px; resize: vertical; }
+
+    button {
+      font: inherit;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 2px solid var(--ink);
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .secondary {
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .card {
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 16px;
+      background: #fff;
+      display: grid;
+      gap: 10px;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .tag {
+      border: 1px solid var(--ink);
+      border-radius: 999px;
+      padding: 2px 8px;
+      background: #fdf7f2;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>My Data Science + AI Lab</h1>
+      <p class="sub">Store your projects, notes, and links in one place. Everything is saved in your browser (local only).</p>
+    </header>
+
+    <section class="panel">
+      <form id="project-form">
+        <div class="row">
+          <label>
+            Project Title
+            <input name="title" required placeholder="Forecasting energy demand" />
+          </label>
+          <label>
+            Status
+            <select name="status">
+              <option>Idea</option>
+              <option>In Progress</option>
+              <option>Complete</option>
+            </select>
+          </label>
+          <label>
+            Date
+            <input name="date" type="date" />
+          </label>
+        </div>
+
+        <label>
+          Short Description
+          <textarea name="description" placeholder="Goal, dataset, model, evaluation..."></textarea>
+        </label>
+
+        <div class="row">
+          <label>
+            Tags (comma separated)
+            <input name="tags" placeholder="NLP, forecasting, PyTorch" />
+          </label>
+          <label>
+            Links (comma separated)
+            <input name="links" placeholder="GitHub, report, demo" />
+          </label>
+        </div>
+
+        <div class="actions">
+          <button type="submit">Add Project</button>
+          <button type="button" class="secondary" id="clear-all">Clear All</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2 style="margin:0 0 12px; font-size: 18px;">Project Shelf</h2>
+      <div id="project-list" class="list"></div>
+    </section>
+  </div>
+
+  <script>
+    const form = document.getElementById('project-form');
+    const list = document.getElementById('project-list');
+    const clearAll = document.getElementById('clear-all');
+    const storageKey = 'student-ds-ai-projects';
+
+    function loadProjects() {
+      try {
+        return JSON.parse(localStorage.getItem(storageKey)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveProjects(projects) {
+      localStorage.setItem(storageKey, JSON.stringify(projects));
+    }
+
+    function render() {
+      const projects = loadProjects();
+      list.innerHTML = '';
+
+      if (projects.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = 'No projects yet. Add one above.';
+        list.appendChild(empty);
+        return;
+      }
+
+      projects.forEach((p, idx) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+
+        const title = document.createElement('strong');
+        title.textContent = p.title;
+        card.appendChild(title);
+
+        const meta = document.createElement('div');
+        meta.className = 'meta';
+        const status = document.createElement('span');
+        status.textContent = `Status: ${p.status}`;
+        meta.appendChild(status);
+        if (p.date) {
+          const date = document.createElement('span');
+          date.textContent = `Date: ${p.date}`;
+          meta.appendChild(date);
+        }
+        card.appendChild(meta);
+
+        if (p.description) {
+          const desc = document.createElement('div');
+          desc.textContent = p.description;
+          card.appendChild(desc);
+        }
+
+        if (p.tags.length) {
+          const tags = document.createElement('div');
+          tags.className = 'meta';
+          p.tags.forEach(t => {
+            const tag = document.createElement('span');
+            tag.className = 'tag';
+            tag.textContent = t;
+            tags.appendChild(tag);
+          });
+          card.appendChild(tags);
+        }
+
+        if (p.links.length) {
+          const links = document.createElement('div');
+          links.className = 'meta';
+          p.links.forEach(l => {
+            const link = document.createElement('span');
+            link.textContent = l;
+            links.appendChild(link);
+          });
+          card.appendChild(links);
+        }
+
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'secondary';
+        remove.textContent = 'Remove';
+        remove.addEventListener('click', () => {
+          const all = loadProjects();
+          all.splice(idx, 1);
+          saveProjects(all);
+          render();
+        });
+        actions.appendChild(remove);
+        card.appendChild(actions);
+
+        list.appendChild(card);
+      });
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      const project = {
+        title: String(data.get('title')).trim(),
+        status: data.get('status'),
+        date: data.get('date'),
+        description: String(data.get('description')).trim(),
+        tags: String(data.get('tags')).split(',').map(t => t.trim()).filter(Boolean),
+        links: String(data.get('links')).split(',').map(l => l.trim()).filter(Boolean)
+      };
+      if (!project.title) return;
+
+      const projects = loadProjects();
+      projects.unshift(project);
+      saveProjects(projects);
+      form.reset();
+      render();
+    });
+
+    clearAll.addEventListener('click', () => {
+      if (confirm('Clear all projects?')) {
+        saveProjects([]);
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

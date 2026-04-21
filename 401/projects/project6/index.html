@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ground Truth Survey</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="title-block">
+          <p class="eyebrow">Field Exercise 07</p>
+          <h1>Ground Truth Survey</h1>
+          <p class="objective">
+            Track a compact metal echo without mistaking a cave, stream, or
+            terrain seam for the target.
+          </p>
+        </div>
+
+        <div class="hud">
+          <div class="hud-chip">
+            <span class="label">Mode</span>
+            <strong id="mode-label">Exploring</strong>
+          </div>
+          <div class="hud-chip">
+            <span class="label">Markers</span>
+            <strong id="marker-count">3</strong>
+          </div>
+          <div class="hud-chip">
+            <span class="label">Position</span>
+            <strong id="position-label">1, 1</strong>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button id="scan-button" type="button">Focus Scan</button>
+          <button id="mark-button" type="button">Mark</button>
+          <button id="pause-button" type="button">Pause</button>
+          <button id="reset-button" type="button" class="secondary">New Run</button>
+        </div>
+      </header>
+
+      <main class="playfield">
+        <section class="panel surface-panel" aria-labelledby="surface-heading">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Surface Grid</p>
+              <h2 id="surface-heading">Survey Area</h2>
+            </div>
+            <ul class="terrain-legend" aria-label="Terrain legend">
+              <li><span class="legend-swatch compact"></span>Compact soil</li>
+              <li><span class="legend-swatch rocky"></span>Rocky ground</li>
+              <li><span class="legend-swatch wet"></span>Wet ground</li>
+              <li><span class="legend-swatch sandy"></span>Sandy ground</li>
+            </ul>
+          </div>
+
+          <div class="surface-frame">
+            <div
+              id="map-grid"
+              class="map-grid"
+              role="grid"
+              aria-label="Surface survey grid"
+            ></div>
+          </div>
+        </section>
+
+        <section class="panel radar-panel" aria-labelledby="radar-heading">
+          <div class="panel-header radar-header">
+            <div>
+              <p class="eyebrow">Live GPR</p>
+              <h2 id="radar-heading">Subsurface Readout</h2>
+            </div>
+            <div class="intensity-legend" aria-label="Signal intensity legend">
+              <span>Weak</span>
+              <div class="intensity-bar" aria-hidden="true"></div>
+              <span>Strong</span>
+            </div>
+          </div>
+
+          <div class="radar-frame">
+            <div class="depth-labels" aria-hidden="true">
+              <span>Shallow</span>
+              <span>Mid</span>
+              <span>Deep</span>
+            </div>
+            <canvas
+              id="radar-canvas"
+              width="560"
+              height="360"
+              aria-describedby="radar-summary radar-detail"
+            ></canvas>
+          </div>
+
+          <p id="radar-summary" class="radar-summary">
+            Scan for tight, repeatable signals.
+          </p>
+          <p id="radar-detail" class="radar-detail">
+            Compact objects stay narrow across repeated passes. Streams and
+            caves spread wider.
+          </p>
+        </section>
+      </main>
+
+      <section class="touch-controls panel" aria-label="Touch controls">
+        <div class="touch-pad">
+          <button type="button" data-action="up" aria-label="Move up">▲</button>
+          <div class="touch-row">
+            <button type="button" data-action="left" aria-label="Move left">◀</button>
+            <button type="button" data-action="down" aria-label="Move down">▼</button>
+            <button type="button" data-action="right" aria-label="Move right">▶</button>
+          </div>
+        </div>
+        <div class="touch-actions">
+          <button type="button" data-action="scan">Scan</button>
+          <button type="button" data-action="mark">Mark</button>
+          <button type="button" data-action="pause">Pause</button>
+          <button type="button" data-action="reset">Reset</button>
+        </div>
+      </section>
+
+      <footer class="footer-bar">
+        <p>
+          Move with <kbd>WASD</kbd> or arrow keys. Press <kbd>Space</kbd> for a
+          focused scan and <kbd>Enter</kbd> to mark the current cell.
+        </p>
+        <p id="status-line">Survey ready. Look for a compact repeatable echo.</p>
+      </footer>
+    </div>
+
+    <div id="live-region" class="sr-only" aria-live="polite"></div>
+
+    <script src="game.js"></script>
+  </body>
+</html>

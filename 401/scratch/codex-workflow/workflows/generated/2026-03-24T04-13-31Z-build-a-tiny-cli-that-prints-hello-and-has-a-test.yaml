@@ -1,0 +1,28 @@
+version: 1
+defaults:
+  sandbox: workspace-write
+steps:
+  - id: inspect
+    role: meta_agent
+    prompt: |
+      Inspect the repository and summarize the current structure and any existing build tooling.
+
+  - id: spec
+    role: meta_agent
+    prompt: |
+      Convert the project brief into SPEC.md with goals, non-goals, and a definition of done.
+
+  - id: plan
+    role: agent-workflows/workflow-builder
+    prompt: |
+      Produce a concrete implementation plan based on SPEC.md with staged checkpoints.
+
+  - id: implement
+    role: meta_agent
+    prompt: |
+      Implement the project per SPEC.md and the plan. Run the project's checks/tests.
+
+  - id: verify
+    role: meta_agent
+    prompt: |
+      Re-run verification commands and summarize results and remaining gaps.

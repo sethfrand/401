@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Project Atlas | Projects</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#mainContent">Skip to main content</a>
+
+    <div class="bg-glow bg-glow-a"></div>
+    <div class="bg-glow bg-glow-b"></div>
+
+    <header class="site-header">
+      <nav class="top-nav" aria-label="Main navigation">
+        <p class="logo">Project Atlas</p>
+        <div class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="projects.html" aria-current="page">Projects</a>
+          <a href="manage.html">Manage</a>
+          <a href="about.html">About</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="page-main" id="mainContent">
+      <section class="panel list-panel" aria-labelledby="projectsHeading">
+        <div class="list-header">
+          <div>
+            <h1 id="projectsHeading">Project Showcase</h1>
+            <p class="results-meta">Showing <span id="resultsCount">0</span> projects</p>
+          </div>
+          <div class="controls" role="group" aria-label="Search and filter projects">
+            <label class="visually-hidden" for="searchInput">Search projects</label>
+            <input id="searchInput" type="search" placeholder="Search title, stack, description..." />
+
+            <label class="visually-hidden" for="filterCategory">Filter by category</label>
+            <select id="filterCategory">
+              <option value="All">All Categories</option>
+              <option value="Data Science">Data Science</option>
+              <option value="AI">AI</option>
+              <option value="ML">ML</option>
+            </select>
+
+            <label class="visually-hidden" for="filterStatus">Filter by status</label>
+            <select id="filterStatus">
+              <option value="All">All Statuses</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+              <option value="Archived">Archived</option>
+            </select>
+
+            <button id="clearFiltersBtn" type="button" class="secondary">Clear Filters</button>
+          </div>
+        </div>
+
+        <div id="projectList" class="project-grid" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <template id="projectCardTemplate">
+      <article class="project-card">
+        <div class="card-top">
+          <h2 class="card-title"></h2>
+          <span class="badge category-badge"></span>
+        </div>
+        <p class="card-description"></p>
+        <p class="card-stack"></p>
+        <div class="meta-row">
+          <span class="badge status-badge"></span>
+          <time class="card-date"></time>
+        </div>
+        <div class="links-row">
+          <a class="repo-link" target="_blank" rel="noopener noreferrer">Repo</a>
+          <a class="demo-link" target="_blank" rel="noopener noreferrer">Demo</a>
+        </div>
+        <div class="actions-row">
+          <button class="view-btn" type="button">View Details</button>
+          <a class="button-link edit-link" href="manage.html">Edit</a>
+          <button class="delete-btn" type="button">Delete</button>
+        </div>
+      </article>
+    </template>
+
+    <dialog
+      id="projectDetailModal"
+      class="project-modal"
+      aria-labelledby="modalTitle"
+      aria-describedby="modalDescription"
+      aria-modal="true"
+    >
+      <div class="modal-content">
+        <h2 id="modalTitle"></h2>
+        <p id="modalDescription"></p>
+        <p><strong>Category:</strong> <span id="modalCategory"></span></p>
+        <p><strong>Tech Stack:</strong> <span id="modalTech"></span></p>
+        <p><strong>Status:</strong> <span id="modalStatus"></span></p>
+        <p><strong>Date:</strong> <span id="modalDate"></span></p>
+        <p>
+          <a id="modalRepo" target="_blank" rel="noopener noreferrer">Repository</a>
+          <span class="modal-sep">|</span>
+          <a id="modalDemo" target="_blank" rel="noopener noreferrer">Live Demo</a>
+        </p>
+        <button id="closeModalBtn" type="button" class="secondary">Close</button>
+      </div>
+    </dialog>
+
+    <script type="module" src="js/pages/projects-page.js"></script>
+  </body>
+</html>

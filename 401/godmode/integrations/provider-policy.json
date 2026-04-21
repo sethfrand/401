@@ -1,0 +1,354 @@
+{
+  "version": 1,
+  "generatedAt": "2026-04-10T00:00:00.000Z",
+  "vocabulary": {
+    "connectorStatuses": [
+      "disconnected",
+      "pending",
+      "connected",
+      "error",
+      "needs_reauth"
+    ],
+    "eligibilityCodes": {
+      "eligible": {
+        "severity": "info",
+        "summary": "Eligible to connect in the current mode."
+      },
+      "business_required": {
+        "severity": "warn",
+        "summary": "Requires an official Business/Cloud API account; personal inboxes are not supported."
+      },
+      "page_required": {
+        "severity": "warn",
+        "summary": "Requires a Facebook Page inbox; personal Messenger inboxes are not supported."
+      },
+      "bridge_required": {
+        "severity": "warn",
+        "summary": "Requires a user-controlled device bridge; no sanctioned web API exists."
+      }
+    },
+    "syncHealth": [
+      "unknown",
+      "mock",
+      "ok",
+      "degraded",
+      "error"
+    ]
+  },
+  "providers": [
+    {
+      "id": "gmail",
+      "label": "Gmail",
+      "connectMethod": "oauth",
+      "supportLevel": "supported",
+      "requirementNote": "Direct OAuth via Google. Works for personal and Workspace accounts (subject to app verification and scope review).",
+      "capabilities": {
+        "read_history": true,
+        "realtime_hints": true,
+        "send": true,
+        "attachments": true,
+        "search": true,
+        "webhooks": true
+      },
+      "gating": {
+        "accountType": "any"
+      },
+      "readiness": {
+        "mock": true,
+        "real_oauth_implemented": false,
+        "app_review_likely": true,
+        "notes": [
+          "Google OAuth app verification and scope review can impact timelines.",
+          "Start with minimal scopes; add send only if needed."
+        ]
+      },
+      "ui": {
+        "statusLabels": {
+          "disconnected": "NOT CONNECTED",
+          "pending": "CONNECTING",
+          "connected": "CONNECTED",
+          "needs_reauth": "NEEDS RE-AUTH",
+          "error": "ERROR"
+        }
+      },
+      "prerequisites": [
+        {
+          "id": "google_app_registration",
+          "label": "Google OAuth client (app registration)",
+          "required": true,
+          "note": "Required for real OAuth. In C2 mock mode we do not perform live OAuth."
+        },
+        {
+          "id": "scope_review",
+          "label": "Scope minimization and potential verification",
+          "required": false,
+          "note": "Some Gmail scopes may require verification; start minimal."
+        }
+      ],
+      "consent": {
+        "scopes": {
+          "minimum": ["gmail.readonly"],
+          "optional": ["gmail.modify", "gmail.send", "gmail.labels", "gmail.metadata"]
+        },
+        "notes": "Real scope names depend on the Gmail API and requested capabilities. Keep scopes minimal; add send only if needed."
+      },
+      "limitations": [
+        "OAuth verification and sensitive scope review can affect timelines.",
+        "Rate limits and incremental sync correctness must be handled in the worker."
+      ]
+    },
+    {
+      "id": "outlook",
+      "label": "Outlook",
+      "connectMethod": "oauth",
+      "supportLevel": "supported",
+      "requirementNote": "Direct OAuth via Microsoft Graph. Some org tenants may require admin consent.",
+      "capabilities": {
+        "read_history": true,
+        "realtime_hints": true,
+        "send": true,
+        "attachments": true,
+        "search": true,
+        "webhooks": true
+      },
+      "gating": {
+        "accountType": "any"
+      },
+      "readiness": {
+        "mock": true,
+        "real_oauth_implemented": false,
+        "app_review_likely": false,
+        "notes": [
+          "Some tenants require admin consent for delegated permissions.",
+          "Avoid application permissions for MVP unless enterprise requirements demand it."
+        ]
+      },
+      "ui": {
+        "statusLabels": {
+          "disconnected": "NOT CONNECTED",
+          "pending": "CONNECTING",
+          "connected": "CONNECTED",
+          "needs_reauth": "NEEDS RE-AUTH",
+          "error": "ERROR"
+        }
+      },
+      "prerequisites": [
+        {
+          "id": "microsoft_app_registration",
+          "label": "Microsoft Entra app registration",
+          "required": true,
+          "note": "Required for real OAuth. In C2 mock mode we do not perform live OAuth."
+        },
+        {
+          "id": "admin_consent",
+          "label": "Tenant admin consent (possible)",
+          "required": false,
+          "note": "Some organizations require admin consent for requested Graph permissions."
+        }
+      ],
+      "consent": {
+        "scopes": {
+          "minimum": ["Mail.Read"],
+          "optional": ["Mail.ReadWrite", "Mail.Send", "MailboxSettings.Read", "offline_access"]
+        },
+        "notes": "Use delegated permissions for MVP; avoid application permissions unless you have a strong enterprise reason."
+      },
+      "limitations": [
+        "Org policies can block or constrain permissions.",
+        "Graph subscriptions require renewal and strict webhook validation."
+      ]
+    },
+    {
+      "id": "whatsapp",
+      "label": "WhatsApp",
+      "connectMethod": "meta_business",
+      "supportLevel": "limited",
+      "requirementNote": "Business-only (WhatsApp Business Platform / Cloud API). Does not connect personal WhatsApp inboxes.",
+      "capabilities": {
+        "read_history": true,
+        "realtime_hints": true,
+        "send": true,
+        "attachments": true,
+        "search": false,
+        "webhooks": true
+      },
+      "gating": {
+        "accountType": "business"
+      },
+      "readiness": {
+        "mock": true,
+        "real_oauth_implemented": false,
+        "app_review_likely": true,
+        "notes": [
+          "Requires WhatsApp Business onboarding/verification and a business phone number.",
+          "Messaging windows/templates and policy enforcement apply."
+        ]
+      },
+      "ui": {
+        "statusLabels": {
+          "disconnected": "NOT CONNECTED",
+          "pending": "BUSINESS REQUIRED",
+          "connected": "CONNECTED (BUSINESS)",
+          "needs_reauth": "NEEDS RE-AUTH",
+          "error": "ERROR"
+        },
+        "eligibilityCta": {
+          "business_required": "Connect business account"
+        }
+      },
+      "prerequisites": [
+        {
+          "id": "waba",
+          "label": "WhatsApp Business Account (WABA)",
+          "required": true,
+          "note": "Requires a business account and a business phone number; onboarding/verification varies."
+        },
+        {
+          "id": "webhook_endpoint",
+          "label": "Webhook endpoint + verification secret",
+          "required": true,
+          "note": "Inbound messages arrive via webhooks; must verify signatures and protect against replay."
+        }
+      ],
+      "consent": {
+        "scopes": {
+          "minimum": ["meta_business_system_user_token"],
+          "optional": []
+        },
+        "notes": "Actual permissions are Meta/WhatsApp Business specific. The MVP must never claim to connect personal WhatsApp accounts."
+      },
+      "limitations": [
+        "Messaging windows, templates, and policy enforcement apply.",
+        "Not available for personal WhatsApp inbox aggregation."
+      ]
+    },
+    {
+      "id": "messenger",
+      "label": "Facebook Messenger",
+      "connectMethod": "meta_business",
+      "supportLevel": "limited",
+      "requirementNote": "Page/business messaging only. Does not connect a user's personal Facebook Messenger inbox.",
+      "capabilities": {
+        "read_history": true,
+        "realtime_hints": true,
+        "send": true,
+        "attachments": true,
+        "search": false,
+        "webhooks": true
+      },
+      "gating": {
+        "accountType": "business"
+      },
+      "readiness": {
+        "mock": true,
+        "real_oauth_implemented": false,
+        "app_review_likely": true,
+        "notes": [
+          "Production often requires Meta app review for messaging permissions.",
+          "Connector targets Page inboxes only; personal inbox aggregation is not supported."
+        ]
+      },
+      "ui": {
+        "statusLabels": {
+          "disconnected": "NOT CONNECTED",
+          "pending": "PAGE REQUIRED",
+          "connected": "CONNECTED (PAGE)",
+          "needs_reauth": "NEEDS RE-AUTH",
+          "error": "ERROR"
+        },
+        "eligibilityCta": {
+          "page_required": "Select a Page"
+        }
+      },
+      "prerequisites": [
+        {
+          "id": "facebook_app_review",
+          "label": "Meta app review for messaging permissions",
+          "required": false,
+          "note": "Production access commonly requires review/approval for relevant permissions."
+        },
+        {
+          "id": "page_access",
+          "label": "Facebook Page admin access",
+          "required": true,
+          "note": "Connector targets a Page inbox; personal inbox aggregation is not supported."
+        }
+      ],
+      "consent": {
+        "scopes": {
+          "minimum": ["pages_messaging"],
+          "optional": ["pages_manage_metadata"]
+        },
+        "notes": "Exact permission set depends on the Meta surface and app review outcomes."
+      },
+      "limitations": [
+        "Not available for personal Messenger inbox aggregation.",
+        "Policy windows and tagging rules can constrain outbound sends."
+      ]
+    },
+    {
+      "id": "imessage",
+      "label": "iMessage",
+      "connectMethod": "bridge",
+      "supportLevel": "bridge",
+      "requirementNote": "No sanctioned web API. Requires a user-controlled device bridge (e.g., macOS companion) for real inbox sync.",
+      "capabilities": {
+        "read_history": false,
+        "realtime_hints": false,
+        "send": false,
+        "attachments": false,
+        "search": false,
+        "webhooks": false
+      },
+      "gating": {
+        "requiresBridge": true
+      },
+      "readiness": {
+        "mock": true,
+        "real_oauth_implemented": false,
+        "app_review_likely": false,
+        "notes": [
+          "Pure web integration is not possible with sanctioned APIs.",
+          "Any bridge is a high-risk component requiring signing, secure transport, and update strategy."
+        ]
+      },
+      "ui": {
+        "statusLabels": {
+          "disconnected": "NOT CONNECTED",
+          "pending": "BRIDGE REQUIRED",
+          "connected": "BRIDGE PAIRED",
+          "needs_reauth": "BRIDGE OFFLINE",
+          "error": "ERROR"
+        },
+        "eligibilityCta": {
+          "bridge_required": "Pair bridge"
+        }
+      },
+      "prerequisites": [
+        {
+          "id": "bridge_install",
+          "label": "User-installed device bridge",
+          "required": true,
+          "note": "A macOS/iOS companion under the user's control is required for any real iMessage sync."
+        },
+        {
+          "id": "explicit_consent",
+          "label": "Explicit user consent + local permissions",
+          "required": true,
+          "note": "Bridge must clearly disclose what is synced/stored and request only necessary permissions."
+        }
+      ],
+      "consent": {
+        "scopes": {
+          "minimum": [],
+          "optional": []
+        },
+        "notes": "There is no OAuth-based consent for iMessage. Any integration is mediated by a local bridge with explicit user control."
+      },
+      "limitations": [
+        "Pure web integration is not possible with sanctioned APIs.",
+        "Treat any bridge as a high-risk component with signing, updates, and secure transport."
+      ]
+    }
+  ]
+}

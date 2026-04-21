@@ -1,0 +1,144 @@
+{
+  "name": "Orchestrator MCP Tools and Avatar Identity",
+  "goal": "Replace file-based brain-daemon decision protocol with structured MCP tools, add memory-action toggle enforcement, rewrite system prompt and CLAUDE.md for avatar identity",
+  "design_file": "docs/plans/2026-02-28-orchestrator-mcp-and-identity-design.md",
+  "tasks": [
+    {
+      "id": 1,
+      "name": "Orchestrator MCP Server (TDD)",
+      "description": "Create Python MCP server with OrchestratorTools class and 8 FastMCP-wrapped tools for worker lifecycle and task ledger. Add mcp dependency. Write 9 unit tests. TDD: tests first (RED), then implementation (GREEN).",
+      "allowed_files": [
+        "src/tron/orchestrator_mcp.py",
+        "tests/test_orchestrator_mcp.py",
+        "pyproject.toml"
+      ],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Add 'mcp>=1.0.0' to dependencies list in pyproject.toml",
+          "command": "edit pyproject.toml",
+          "expected": "mcp>=1.0.0 added to dependencies"
+        },
+        {
+          "description": "Create tests/test_orchestrator_mcp.py with fixtures (db_conn, registry, mock_tmux, tools) and 9 tests in 3 classes: TestSpawnWorker (3: valid, invalid_type, ollama_singleton), TestWorkerCommunication (4: approve_logs_rationale, reject_sends_reason, get_status, get_log), TestTaskLedger (2: update_writes, get_reads)",
+          "command": "write tests/test_orchestrator_mcp.py",
+          "expected": "9 test functions created"
+        },
+        {
+          "description": "Run tests to verify they fail (RED)",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/test_orchestrator_mcp.py -v",
+          "expected": "FAIL — ModuleNotFoundError: No module named 'tron.orchestrator_mcp'"
+        },
+        {
+          "description": "Create src/tron/orchestrator_mcp.py with WORKER_COMMANDS dict, OrchestratorTools class (8 methods: spawn_worker, approve_plan, reject_plan, send_to_worker, update_ledger, get_task_ledger, get_worker_status, get_worker_log), FastMCP server wrapping methods as tools, and main() that reads DB path from sys.argv[1]",
+          "command": "write src/tron/orchestrator_mcp.py",
+          "expected": "MCP server with 8 tools created"
+        },
+        {
+          "description": "Run tests to verify they pass (GREEN)",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/test_orchestrator_mcp.py -v",
+          "expected": "9 passed"
+        },
+        {
+          "description": "Run full test suite to verify no regressions",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/ -v",
+          "expected": "All tests passed"
+        },
+        {
+          "description": "Stage changes",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && git add pyproject.toml src/tron/orchestrator_mcp.py tests/test_orchestrator_mcp.py",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Orchestrator CLAUDE.md",
+      "description": "Replace generic behavioral directives with orchestrator-specific content: avatar mandate, worker interaction protocol (memory-first cycle), decision framework (opus/sonnet/ollama selection, approve/reject criteria, escalation), adapted behavioral directives, and anti-patterns. No tests required: content document read by brain's Claude instance.",
+      "allowed_files": [
+        "CLAUDE.md"
+      ],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Rewrite CLAUDE.md with 5 sections: (1) Avatar Mandate — Robert's autonomous proxy, episodic memory before every decision; (2) Worker Interaction Protocol — memory-first cycle enforced by system; (3) Decision Framework — worker type selection, plan approval/rejection criteria, escalation ladder; (4) Adapted Behavioral Directives — 6 directives from design; (5) Anti-Patterns — common mistakes to avoid",
+          "command": "write CLAUDE.md",
+          "expected": "Orchestrator-specific CLAUDE.md written"
+        },
+        {
+          "description": "Stage changes",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && git add CLAUDE.md",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Enhanced can_use_tool Callback (TDD)",
+      "description": "Add memory-action toggle (_memory_armed flag), Bash git-only whitelist, remove Write from ALLOWED_TOOLS (add Bash), remove check_write_allowed, add orchestrator MCP to mcp_servers config. Remove 5 dead tests, modify 2 existing tests, add 12 new tests (7 memory toggle + 5 bash whitelist). TDD.",
+      "allowed_files": [
+        "src/tron/brain_client.py",
+        "tests/test_brain_client.py"
+      ],
+      "depends_on": [1],
+      "steps": [
+        {
+          "description": "In tests/test_brain_client.py: (a) Remove 5 check_write_allowed tests from TestBrainToolRestrictions; (b) Rename test_allowed_tools_excludes_bash → test_allowed_tools_includes_bash (assert IN), rename test_allowed_tools_includes_write → test_write_not_in_allowed_tools (assert NOT IN); (c) Add TestMemoryToggle class with 7 tests calling client._tool_guard_logic(); (d) Add TestBashWhitelist class with 5 tests calling client._tool_guard_logic()",
+          "command": "edit tests/test_brain_client.py",
+          "expected": "5 tests removed, 2 modified, 12 new tests added (net: 25 - 5 + 12 = 32)"
+        },
+        {
+          "description": "Run new tests to verify they fail (RED)",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/test_brain_client.py -v -k 'MemoryToggle or BashWhitelist or write_not or includes_bash'",
+          "expected": "FAIL — AttributeError: 'BrainClient' object has no attribute '_tool_guard_logic'"
+        },
+        {
+          "description": "In src/tron/brain_client.py: (a) Change ALLOWED_TOOLS to ['Read', 'Grep', 'Glob', 'Bash']; (b) Remove check_write_allowed static method; (c) Add _memory_armed=False, _orchestrator_path=None, _db_path=None to __init__; (d) Add GATED_TOOLS and GIT_READ_COMMANDS class constants; (e) Add _tool_guard_logic(self, tool_name, tool_input) method returning (bool, str|None); (f) Update _brain_session to use _tool_guard_logic in closure and add orchestrator to mcp_servers; (g) Add _orchestrator_path and _db_path resolution in start()",
+          "command": "edit src/tron/brain_client.py",
+          "expected": "Memory toggle, Bash whitelist, Write removal, orchestrator MCP config all implemented"
+        },
+        {
+          "description": "Run all brain_client tests to verify they pass (GREEN)",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/test_brain_client.py -v",
+          "expected": "32 passed"
+        },
+        {
+          "description": "Run full test suite to verify no regressions",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/ -v",
+          "expected": "All tests passed"
+        },
+        {
+          "description": "Stage changes",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && git add src/tron/brain_client.py tests/test_brain_client.py",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Expanded System Prompt",
+      "description": "Rewrite system_prompt.md for avatar identity, memory-first workflow with enforced toggle, complete MCP tool inventory with parameters, worker type selection guide, objective writing best practices, plan review checklist, failure escalation ladder. No tests required: content document read at runtime.",
+      "allowed_files": [
+        "src/brain/system_prompt.md"
+      ],
+      "depends_on": [1],
+      "steps": [
+        {
+          "description": "Rewrite src/brain/system_prompt.md with 6 sections: (1) Avatar Identity — Robert's autonomous proxy; (2) Memory-First Workflow — enforced search→decide→act cycle; (3) Your Tools — complete MCP tool inventory (action tools, query tools, analysis tools, memory tools); (4) Worker Management Best Practices — type selection, objective writing, plan review; (5) Failure Escalation Ladder — 1/2/3 failure responses; (6) Safety Rules — orchestrator constraints",
+          "command": "write src/brain/system_prompt.md",
+          "expected": "System prompt rewritten with avatar identity and full tool inventory"
+        },
+        {
+          "description": "Run full test suite to verify no regressions",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/ -v",
+          "expected": "All tests passed (system prompt is read at runtime)"
+        },
+        {
+          "description": "Stage changes",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && git add src/brain/system_prompt.md",
+          "expected": "Changes staged"
+        }
+      ]
+    }
+  ]
+}

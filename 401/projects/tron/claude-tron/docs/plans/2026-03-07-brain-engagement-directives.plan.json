@@ -1,0 +1,159 @@
+{
+  "name": "Brain Engagement, Directive Lifecycle, and Grader Anti-Gaming",
+  "goal": "Replace keyword-based directive detection with LLM-interpreted directives persisted in SQLite, add brain engagement and anti-gaming guidance, and add Slack debug diagnostic tool",
+  "design_file": "docs/plans/2026-03-07-brain-engagement-directives-design.md",
+  "tasks": [
+    {
+      "id": 1,
+      "name": "Add directives table to database schema",
+      "description": "Add CREATE TABLE for directives to the SCHEMA string in db.py. No tests required: schema creation tested implicitly by Task 3 fixtures calling init_db.",
+      "allowed_files": ["src/tron/db.py"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Add directives CREATE TABLE to SCHEMA string after brain_state table",
+          "expected": "directives table added to SCHEMA"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/db.py",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Update orchestrator CLAUDE.md with engagement, anti-gaming, and directive workflow",
+      "description": "Add three new sections to orchestrator_claude.md: Stay Engaged After Spawning, When the Grader Rejects Your Objective, and Directive Workflow. No tests required: pure documentation.",
+      "allowed_files": ["src/brain/orchestrator_claude.md"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Add Stay Engaged After Spawning section after Worker Objective Construction",
+          "expected": "Section added with monitoring cadence and MUST/MUST NOT lists"
+        },
+        {
+          "description": "Add When the Grader Rejects Your Objective as behavioral directive #9",
+          "expected": "Section added with correct/wrong examples"
+        },
+        {
+          "description": "Add Directive Workflow section after Avatar Decision-Making Protocol",
+          "expected": "Section added with full directive lifecycle instructions"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/brain/orchestrator_claude.md",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Write directive lifecycle and debug_slack tests (TDD RED)",
+      "description": "Add TestDirectiveLifecycle and TestDebugSlackConnection test classes. Update tools fixtures to pass db_conn. Tests will fail because methods don't exist yet.",
+      "allowed_files": ["tests/test_orchestrator_mcp.py"],
+      "depends_on": [1],
+      "steps": [
+        {
+          "description": "Update tools fixture to accept and pass db_conn",
+          "expected": "Fixture passes db_conn to OrchestratorTools"
+        },
+        {
+          "description": "Add TestDirectiveLifecycle class with 8 tests",
+          "expected": "Tests for submit, get, update, and error cases"
+        },
+        {
+          "description": "Add TestDebugSlackConnection class with 2 tests",
+          "expected": "Tests for diagnostics with and without Slack"
+        },
+        {
+          "description": "Run tests to verify they fail (RED)",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py::TestDirectiveLifecycle -v 2>&1 | head -30",
+          "expected": "FAIL — methods don't exist"
+        },
+        {
+          "description": "Stage test changes",
+          "command": "git add tests/test_orchestrator_mcp.py",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Implement directive methods, debug_slack, MCP wrappers, remove keyword matching (TDD GREEN)",
+      "description": "Add db_conn to OrchestratorTools. Implement submit_directive, get_directives, update_directive_status, debug_slack_connection. Add MCP wrappers. Remove DIRECTIVE_KEYWORDS and get_outstanding_directives. Update main() to pass db_conn. Remove old test.",
+      "allowed_files": ["src/tron/orchestrator_mcp.py", "tests/test_orchestrator_mcp.py"],
+      "depends_on": [3],
+      "steps": [
+        {
+          "description": "Add db_conn parameter to OrchestratorTools.__init__ and store as self._db",
+          "expected": "Constructor accepts db_conn=None"
+        },
+        {
+          "description": "Delete DIRECTIVE_KEYWORDS frozenset (lines 33-37)",
+          "expected": "DIRECTIVE_KEYWORDS removed"
+        },
+        {
+          "description": "Remove get_outstanding_directives method (lines 224-235)",
+          "expected": "Method removed"
+        },
+        {
+          "description": "Add VALID_DIRECTIVE_STATUSES frozenset and submit_directive, get_directives, update_directive_status, debug_slack_connection methods",
+          "expected": "Four new methods added to OrchestratorTools"
+        },
+        {
+          "description": "Remove get_outstanding_directives MCP wrapper, add four new MCP wrappers",
+          "expected": "MCP tools updated"
+        },
+        {
+          "description": "Update main() to pass db_conn=conn to OrchestratorTools constructor",
+          "expected": "main() passes conn"
+        },
+        {
+          "description": "Remove test_get_outstanding_directives_filters_directives and update test_get_robert_messages_returns_empty_when_slack_unavailable",
+          "expected": "Old tests updated"
+        },
+        {
+          "description": "Run all tests to verify GREEN",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py -v",
+          "expected": "All tests pass"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/orchestrator_mcp.py tests/test_orchestrator_mcp.py",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Add daemon directive confirmation handling",
+      "description": "Add _handle_directive_confirmation to TronDaemon and wire into poll_slack_commands. Add db_conn parameter. No tests required: daemon integration tested via manual Slack interaction.",
+      "allowed_files": ["src/tron/main.py"],
+      "depends_on": [1],
+      "steps": [
+        {
+          "description": "Add db_conn parameter to TronDaemon.__init__ and store as self._db",
+          "expected": "Constructor accepts db_conn=None"
+        },
+        {
+          "description": "Add _handle_directive_confirmation method",
+          "expected": "Method checks for yes/no replies to pending directives"
+        },
+        {
+          "description": "Wire confirmation handling into poll_slack_commands loop",
+          "expected": "Directive confirmations checked before command parsing"
+        },
+        {
+          "description": "Update TronDaemon construction in main() to pass db_conn=conn",
+          "expected": "Daemon receives database connection"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/main.py",
+          "expected": "Changes staged"
+        }
+      ]
+    }
+  ]
+}

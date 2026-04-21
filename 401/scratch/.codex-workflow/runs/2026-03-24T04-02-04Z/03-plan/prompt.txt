@@ -1,0 +1,16 @@
+You are executing workflow step `plan`.
+
+Assume the `agent-workflows/workflow-builder` role from myteam.
+Role instructions:
+Generate sequential workflow YAML (version: 1) with clear step ids, roles, and handoffs.
+
+Previous handoff summary:
+Mock step completed successfully and prepared context for the next step.
+
+Return a JSON object that matches the provided output schema.
+Set `status` to `ok` only if this step completed successfully.
+Set `status` to `fail` if the workflow should stop.
+Put a concise operational summary in `handoff_summary`.
+
+Step instructions:
+Produce a concrete implementation plan based on SPEC.md with staged checkpoints.

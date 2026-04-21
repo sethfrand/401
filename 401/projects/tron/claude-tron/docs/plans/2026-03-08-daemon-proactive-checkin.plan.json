@@ -1,0 +1,129 @@
+{
+  "name": "Daemon-Driven Proactive Worker Check-In",
+  "goal": "Make the daemon proactively send structured check-in notifications to the brain when cadence interval elapses without brain contact",
+  "design_file": "docs/plans/2026-03-08-daemon-proactive-checkin-design.md",
+  "tasks": [
+    {
+      "id": 1,
+      "name": "Add _get_worker_workflow_stage helper with tests",
+      "description": "TDD: Write tests then implement _get_worker_workflow_stage on TronDaemon. Reads workflow_stage from robertpowers.db via pane_pid → session_id file → DB query pattern. Also adds list_pane_pid to TmuxManager.",
+      "allowed_files": ["tests/test_daemon.py", "src/tron/main.py", "src/tron/tmux_manager.py"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Write TestGetWorkerWorkflowStage test class with 5 tests in tests/test_daemon.py",
+          "expected": "Tests fail — _get_worker_workflow_stage does not exist"
+        },
+        {
+          "description": "Add list_pane_pid method to TmuxManager in src/tron/tmux_manager.py",
+          "expected": "Method exists on TmuxManager"
+        },
+        {
+          "description": "Implement _get_worker_workflow_stage on TronDaemon in src/tron/main.py, add sqlite3 and Path imports",
+          "expected": "All 5 tests pass"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add tests/test_daemon.py src/tron/main.py src/tron/tmux_manager.py"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Add _detect_prompt_waiting helper with tests",
+      "description": "TDD: Write tests then implement _detect_prompt_waiting on TronDaemon. Heuristic scan of log tail for patterns indicating worker awaits input.",
+      "allowed_files": ["tests/test_daemon.py", "src/tron/main.py"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Write TestDetectPromptWaiting test class with 8 tests in tests/test_daemon.py",
+          "expected": "Tests fail — _detect_prompt_waiting does not exist"
+        },
+        {
+          "description": "Add PROMPT_PATTERNS constant and _detect_prompt_waiting method to src/tron/main.py, add re import",
+          "expected": "All 8 tests pass"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add tests/test_daemon.py src/tron/main.py"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Add format_worker_checkin with tests",
+      "description": "TDD: Write tests then implement format_worker_checkin in notifications.py. Formats structured check-in messages with worker status, log tail, and prompt detection hints.",
+      "allowed_files": ["tests/test_notifications.py", "src/tron/notifications.py"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Write TestWorkerCheckinNotification test class with 4 tests in tests/test_notifications.py",
+          "expected": "Tests fail — format_worker_checkin does not exist"
+        },
+        {
+          "description": "Implement format_worker_checkin function in src/tron/notifications.py",
+          "expected": "All 4 tests pass"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add tests/test_notifications.py src/tron/notifications.py"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Add brain contact file tracking in OrchestratorTools with tests",
+      "description": "TDD: Write tests then implement _write_brain_contact on OrchestratorTools. MCP methods (get_worker_log, get_worker_status, send_to_worker) write .brain_contact timestamp files for daemon to read. Cross-process signaling via files since daemon and MCP are separate processes.",
+      "allowed_files": ["tests/test_orchestrator_mcp.py", "src/tron/orchestrator_mcp.py"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Write TestBrainContactTracking test class with 3 tests in tests/test_orchestrator_mcp.py",
+          "expected": "Tests fail — no contact file writing logic"
+        },
+        {
+          "description": "Add _write_brain_contact helper method to OrchestratorTools in src/tron/orchestrator_mcp.py",
+          "expected": "Helper method exists"
+        },
+        {
+          "description": "Add _write_brain_contact calls to get_worker_log, get_worker_status, and send_to_worker methods",
+          "expected": "All 3 tests pass"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add tests/test_orchestrator_mcp.py src/tron/orchestrator_mcp.py"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Add proactive check-in logic to check_workers with tests",
+      "description": "TDD: Write tests then implement proactive check-in in check_workers(). Integrates _get_worker_workflow_stage, _detect_prompt_waiting, format_worker_checkin, and brain contact file reading. Adds CHECKIN_CADENCE table and _last_checkin_sent tracking.",
+      "allowed_files": ["tests/test_daemon.py", "src/tron/main.py"],
+      "depends_on": [1, 2, 3, 4],
+      "steps": [
+        {
+          "description": "Write TestProactiveCheckin test class with 5 tests in tests/test_daemon.py",
+          "expected": "Tests fail — proactive check-in logic not implemented"
+        },
+        {
+          "description": "Add CHECKIN_CADENCE and DEFAULT_CADENCE constants, _last_checkin_sent dict, _claude_dir attribute, and format_worker_checkin import to src/tron/main.py",
+          "expected": "Constants and attributes exist"
+        },
+        {
+          "description": "Add proactive check-in logic to check_workers() after existing dead session check",
+          "expected": "All 5 TestProactiveCheckin tests pass"
+        },
+        {
+          "description": "Run full test suite",
+          "command": "python -m pytest tests/test_daemon.py tests/test_notifications.py tests/test_orchestrator_mcp.py -v",
+          "expected": "All tests pass"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add tests/test_daemon.py src/tron/main.py"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "name": "Worker Lifecycle Redesign",
+  "goal": "Change .done marker from kill signal to idle notification, add kill_worker MCP tool, fix ANSI stripping, update brain system prompt",
+  "design_file": "docs/plans/2026-03-01-worker-lifecycle-redesign-design.md",
+  "tasks": [
+    {
+      "id": 1,
+      "name": "Fix ANSI stripping in get_worker_log",
+      "description": "Import _strip_ansi from tmux_manager and apply it in OrchestratorTools.get_worker_log() so the brain receives clean log output. Add test with ANSI escape codes.",
+      "allowed_files": [
+        "src/tron/orchestrator_mcp.py",
+        "tests/test_orchestrator_mcp.py"
+      ],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Write failing test test_get_worker_log_strips_ansi in TestOrchestratorTools",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/test_orchestrator_mcp.py::TestOrchestratorTools::test_get_worker_log_strips_ansi -v",
+          "expected": "FAIL — ANSI codes found in result"
+        },
+        {
+          "description": "Import _strip_ansi from tron.tmux_manager and apply in get_worker_log return value",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/test_orchestrator_mcp.py::TestOrchestratorTools::test_get_worker_log_strips_ansi -v",
+          "expected": "PASS"
+        },
+        {
+          "description": "Run all orchestrator tests for regression check",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/test_orchestrator_mcp.py -v",
+          "expected": "All tests PASS"
+        },
+        {
+          "description": "Stage changes",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && git add src/tron/orchestrator_mcp.py tests/test_orchestrator_mcp.py"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Add kill_worker MCP tool",
+      "description": "Add kill_worker method to OrchestratorTools that kills tmux session, updates registry to completed, and logs event. Expose as FastMCP tool. Add tests for success and unknown worker_id.",
+      "allowed_files": [
+        "src/tron/orchestrator_mcp.py",
+        "tests/test_orchestrator_mcp.py"
+      ],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Write TestKillWorker test class with two tests",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/test_orchestrator_mcp.py::TestKillWorker -v",
+          "expected": "FAIL — kill_worker method does not exist"
+        },
+        {
+          "description": "Implement kill_worker method in OrchestratorTools class",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/test_orchestrator_mcp.py::TestKillWorker -v",
+          "expected": "PASS"
+        },
+        {
+          "description": "Add FastMCP wrapper for kill_worker in _create_mcp_server",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/test_orchestrator_mcp.py -v",
+          "expected": "All tests PASS"
+        },
+        {
+          "description": "Stage changes",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && git add src/tron/orchestrator_mcp.py tests/test_orchestrator_mcp.py"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Rewrite check_workers() to idle-notification and update daemon tests",
+      "description": "Change .done marker path in check_workers() from auto-kill to idle notification. Add format_worker_idle helper. Rewrite daemon tests: assert no kill, no registry update, brain notified with 'went idle'.",
+      "allowed_files": [
+        "src/tron/main.py",
+        "src/tron/notifications.py",
+        "tests/test_daemon.py"
+      ],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Add format_worker_idle to notifications.py and update import in main.py",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -c \"from tron.notifications import format_worker_idle; print(format_worker_idle('test'))\"",
+          "expected": "Prints formatted idle message"
+        },
+        {
+          "description": "Rewrite TestCheckWorkersDoneMarker tests for idle-notification behavior",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/test_daemon.py -v",
+          "expected": "3 new tests FAIL (code still auto-kills), 2 unchanged tests PASS"
+        },
+        {
+          "description": "Rewrite check_workers() .done marker path — no kill, no registry update, idle notification",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/test_daemon.py -v",
+          "expected": "All 5 tests PASS"
+        },
+        {
+          "description": "Stage changes",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && git add src/tron/main.py src/tron/notifications.py tests/test_daemon.py"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Rewrite brain system prompt Section 7",
+      "description": "Replace 'Worker Monitoring' section with 'Worker Lifecycle Management' covering idle notifications, PM readiness, dead session fallback, and kill_worker usage. No tests — pure LLM documentation.",
+      "allowed_files": [
+        "src/brain/system_prompt.md"
+      ],
+      "depends_on": [2],
+      "steps": [
+        {
+          "description": "Replace Section 7 content (lines 209-234) with Worker Lifecycle Management",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && head -250 src/brain/system_prompt.md | tail -60",
+          "expected": "Section 7 shows 'Worker Lifecycle Management' with new content"
+        },
+        {
+          "description": "Stage changes",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && git add src/brain/system_prompt.md"
+        }
+      ]
+    }
+  ]
+}

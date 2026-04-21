@@ -1,0 +1,125 @@
+{
+  "name": "SQLite-Direct PM Activation",
+  "goal": "Replace the tmux-send-keys PM activation retry loop in spawn_worker with a direct SQLite write to ~/.claude/robertpowers.db",
+  "design_file": "docs/plans/2026-03-05-sqlite-pm-activation-design.md",
+  "tasks": [
+    {
+      "id": 1,
+      "name": "Update Existing Tests and Add TestActivatePmViaSqlite (RED)",
+      "description": "Update all existing tests that mock _wait_for_pm_activation to mock _activate_pm_via_sqlite instead. Replace TestSpawnWorkerPmRetry tests to remove pm param tests and retry-loop tests. Add new TestActivatePmViaSqlite class with 6 tests for the new method. Run to confirm RED state.",
+      "allowed_files": [
+        "tests/test_orchestrator_mcp.py"
+      ],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Add `patch` to unittest.mock import on line 11",
+          "command": null,
+          "expected": "Line reads: from unittest.mock import MagicMock, patch"
+        },
+        {
+          "description": "Replace test_spawn_worker_valid to use _activate_pm_via_sqlite mock and assert no /activate-professional-mode in send_keys",
+          "command": null,
+          "expected": "Test asserts '/activate-professional-mode' not in keys_sent and 'Implement feature X' in keys_sent"
+        },
+        {
+          "description": "Replace _wait_for_pm_activation mocks with _activate_pm_via_sqlite mocks in: test_spawn_worker_ollama_singleton, test_spawn_calls_ensure_claude_md_before_tmux, test_ollama_uses_dynamic_command",
+          "command": null,
+          "expected": "Three occurrences replaced"
+        },
+        {
+          "description": "Replace entire TestSpawnWorkerPmRetry class with test_activate_pm_called_once and test_fails_when_sqlite_activation_fails",
+          "command": null,
+          "expected": "test_pm_params_have_defaults removed, two new tests added"
+        },
+        {
+          "description": "Replace _wait_for_pm_activation mocks in TestSpawnWorkerEnvVar (both test methods)",
+          "command": null,
+          "expected": "Two occurrences replaced"
+        },
+        {
+          "description": "Append TestActivatePmViaSqlite class with SESSIONS_SCHEMA, _setup_claude_dir helper, _mock_tmux_run helper, and 6 test methods",
+          "command": null,
+          "expected": "Class added at end of file with 6 test methods"
+        },
+        {
+          "description": "Run TestActivatePmViaSqlite tests to confirm RED (method does not exist yet)",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python -m pytest tests/test_orchestrator_mcp.py::TestActivatePmViaSqlite -v 2>&1 | head -30",
+          "expected": "AttributeError: 'OrchestratorTools' object has no attribute '_activate_pm_via_sqlite'"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add tests/test_orchestrator_mcp.py",
+          "expected": "No output (success)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Implement _activate_pm_via_sqlite Method (GREEN)",
+      "description": "Add `import sqlite3` and `import subprocess` to orchestrator_mcp.py imports. Add _activate_pm_via_sqlite method to OrchestratorTools after _wait_for_pm_activation. Method accepts session_name, timeout=30, and _claude_dir=None (for testing). Uses INSERT OR IGNORE + UPDATE pattern.",
+      "allowed_files": [
+        "src/tron/orchestrator_mcp.py"
+      ],
+      "depends_on": [1],
+      "steps": [
+        {
+          "description": "Add `import sqlite3` and `import subprocess` to top-level imports in alphabetical order (after `import os`, before `import sys`)",
+          "command": null,
+          "expected": "Both imports present in the imports block"
+        },
+        {
+          "description": "Insert _activate_pm_via_sqlite method after _wait_for_pm_activation and before spawn_worker",
+          "command": null,
+          "expected": "Method present with: subprocess.run for tmux, poll loop for session file, INSERT OR IGNORE + UPDATE, returns True/False"
+        },
+        {
+          "description": "Run TestActivatePmViaSqlite to confirm all 6 tests pass (GREEN)",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python -m pytest tests/test_orchestrator_mcp.py::TestActivatePmViaSqlite -v 2>&1",
+          "expected": "6 passed"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/orchestrator_mcp.py",
+          "expected": "No output (success)"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Modify spawn_worker and _create_mcp_server — Remove Old PM Params",
+      "description": "Remove pm_timeout and pm_max_retries from OrchestratorTools.spawn_worker signature. Replace the 3-attempt retry loop (stages 4-5) with a single call to _activate_pm_via_sqlite(session_name, timeout=30). Remove pm_timeout and pm_max_retries from _create_mcp_server inner spawn_worker function. Run full test suite to confirm all pass.",
+      "allowed_files": [
+        "src/tron/orchestrator_mcp.py"
+      ],
+      "depends_on": [2],
+      "steps": [
+        {
+          "description": "Remove pm_timeout: int = 300 and pm_max_retries: int = 3 from OrchestratorTools.spawn_worker signature",
+          "command": null,
+          "expected": "Signature has: self, worker_id, worker_type, repo, objective, allowed_paths=None, model_name=''"
+        },
+        {
+          "description": "Replace the pm_confirmed retry loop (lines 347-359) with: if not self._activate_pm_via_sqlite(session_name, timeout=30): return {error dict}",
+          "command": null,
+          "expected": "No for loop, no pm_confirmed variable, no send_keys('/activate-professional-mode') call"
+        },
+        {
+          "description": "Remove pm_timeout: int = 300 and pm_max_retries: int = 3 from _create_mcp_server inner spawn_worker function signature and call to tools.spawn_worker",
+          "command": null,
+          "expected": "MCP wrapper spawn_worker has same 6 params as OrchestratorTools.spawn_worker"
+        },
+        {
+          "description": "Run full test suite",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python -m pytest tests/test_orchestrator_mcp.py -v 2>&1",
+          "expected": "All tests pass, 0 failures"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/orchestrator_mcp.py",
+          "expected": "No output (success)"
+        }
+      ]
+    }
+  ]
+}

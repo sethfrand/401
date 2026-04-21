@@ -1,0 +1,32 @@
+version: 1
+defaults:
+  sandbox: workspace-write
+  skills:
+    - agent-workflows
+steps:
+  - id: inspect
+    role: agent-workflows/inspector
+    prompt: |
+      Inspect the repository and summarize the current project structure,
+      active constraints, and any workflow/runtime gaps that matter for the
+      next step.
+
+      If the repository is empty, say so in the handoff summary and return
+      status "ok".
+
+  - id: plan
+    role: agent-workflows/planner
+    prompt: |
+      Propose an implementation plan for a workflow runner that executes
+      sequential Codex steps from YAML and treats `myteam` roles and skills as
+      first-class workflow inputs.
+
+      Return status "fail" if the repository state prevents meaningful work.
+
+  - id: implement
+    role: agent-workflows/implementer
+    prompt: |
+      Implement the planned workflow runner improvements and validate the
+      result with the strongest local checks available.
+
+      Return status "fail" if the implementation cannot be completed safely.

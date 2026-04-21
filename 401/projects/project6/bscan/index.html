@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ground Truth Survey: B-Scan Variant</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="title-block">
+          <p class="eyebrow">Field Exercise 08</p>
+          <h1>Ground Truth Survey: B-Scan Variant</h1>
+          <p class="objective">
+            Track the tight metal return. Ignore wider cave, stream, and seam noise.
+          </p>
+        </div>
+
+        <div class="hud">
+          <div class="hud-chip">
+            <span class="label">Mode</span>
+            <strong id="mode-label">Exploring</strong>
+          </div>
+          <div class="hud-chip">
+            <span class="label">Markers</span>
+            <strong id="marker-count">3</strong>
+          </div>
+          <div class="hud-chip">
+            <span class="label">Reveal</span>
+            <strong id="reveal-count">3</strong>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div class="action-group action-group-primary" aria-label="Primary actions">
+            <button id="scan-button" type="button">Scan</button>
+            <button id="reveal-button" type="button" class="reveal-button">
+              <span class="button-label">Reveal</span>
+              <span id="reveal-button-meta" class="button-meta">3 charges · 4s window</span>
+            </button>
+            <button id="mark-button" type="button" class="mark-button">Mark</button>
+          </div>
+          <div class="action-group action-group-secondary" aria-label="System actions">
+            <button id="pause-button" type="button" class="secondary">Pause</button>
+            <button id="reset-button" type="button" class="secondary">New Run</button>
+          </div>
+        </div>
+      </header>
+
+      <section class="status-strip" aria-label="Survey status">
+        <div class="status-copy">
+          <p id="status-line" class="status-line">
+            Survey ready. Follow compact repeatable echoes.
+          </p>
+          <p id="status-detail" class="status-detail">
+            Metal returns stay tight across neighboring scan columns.
+          </p>
+        </div>
+        <div class="status-meta">
+          <span id="position-label" class="status-chip">Pos 1, 1</span>
+          <span id="status-state" class="status-chip">Exploring</span>
+          <span id="reveal-area-label" class="status-chip">Reveal area: 5 x 5 around cart</span>
+          <span id="status-hint" class="status-chip hint-chip">Space scan · V reveal · Enter mark</span>
+        </div>
+      </section>
+
+      <main class="workspace">
+        <div class="workspace-main">
+          <section class="panel surface-panel" aria-labelledby="surface-heading">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Surface Survey</p>
+              <h2 id="surface-heading">Grid Traverse</h2>
+            </div>
+            <ul class="terrain-legend" aria-label="Terrain legend">
+              <li><span class="legend-swatch compact"></span>Compact</li>
+              <li><span class="legend-swatch rocky"></span>Rocky</li>
+              <li><span class="legend-swatch wet"></span>Wet</li>
+              <li><span class="legend-swatch sandy"></span>Sandy</li>
+            </ul>
+          </div>
+
+          <div class="surface-frame">
+            <div
+              id="map-grid"
+              class="map-grid"
+              role="grid"
+              aria-label="Surface survey grid"
+            ></div>
+          </div>
+          </section>
+
+          <section class="panel bscan-panel" aria-labelledby="bscan-heading">
+            <div class="panel-header bscan-header">
+              <div>
+                <p class="eyebrow">Live B-Scan</p>
+                <h2 id="bscan-heading">Wave Readout</h2>
+              </div>
+              <div class="intensity-legend" aria-label="Signal intensity legend">
+                <span>Weak</span>
+                <div class="intensity-bar" aria-hidden="true"></div>
+                <span>Strong</span>
+              </div>
+            </div>
+
+            <div class="bscan-frame">
+              <div class="depth-labels" aria-hidden="true">
+                <span>Shallow</span>
+                <span>Mid</span>
+                <span>Deep</span>
+              </div>
+              <canvas
+                id="bscan-canvas"
+                width="640"
+                height="320"
+                aria-describedby="bscan-summary bscan-detail"
+              ></canvas>
+            </div>
+
+            <p id="bscan-summary" class="bscan-summary">
+              Follow compact repeatable echoes.
+            </p>
+            <p id="bscan-detail" class="bscan-detail">
+              Tight waves are stronger clues than broad bands.
+            </p>
+          </section>
+        </div>
+
+        <section class="panel truth-panel" aria-labelledby="truth-heading">
+          <div class="panel-header truth-header">
+            <div>
+              <p class="eyebrow">Subsurface Map</p>
+              <h2 id="truth-heading">Reveal Window</h2>
+            </div>
+            <div class="truth-meta">
+              <span id="truth-mode-label">Inactive guidance</span>
+              <span id="truth-footprint-label" class="legend-chip">5 x 5 around cart</span>
+              <span id="truth-timer-label" class="legend-chip">4.0s</span>
+              <span id="truth-availability-label" class="legend-chip">3 reveals left</span>
+              <span class="legend-chip">Target / Cave / Stream / Seam</span>
+            </div>
+          </div>
+
+          <div class="truth-frame">
+            <canvas
+              id="truth-canvas"
+              width="640"
+              height="210"
+              aria-describedby="truth-summary"
+            ></canvas>
+          </div>
+
+          <p id="truth-summary" class="truth-summary">
+            Reveal a local 5 x 5 slice.
+          </p>
+        </section>
+      </main>
+
+      <section class="touch-controls panel" aria-label="Touch controls">
+        <div class="touch-pad">
+          <button type="button" data-action="up" aria-label="Move up">▲</button>
+          <div class="touch-row">
+            <button type="button" data-action="left" aria-label="Move left">◀</button>
+            <button type="button" data-action="down" aria-label="Move down">▼</button>
+            <button type="button" data-action="right" aria-label="Move right">▶</button>
+          </div>
+        </div>
+        <div class="touch-actions">
+          <button type="button" data-action="scan">Scan</button>
+          <button type="button" data-action="reveal" class="reveal-button">Reveal</button>
+          <button type="button" data-action="mark" class="mark-button">Mark</button>
+          <button type="button" data-action="pause">Pause</button>
+          <button type="button" data-action="reset">Reset</button>
+        </div>
+      </section>
+
+      <footer class="footer-bar">
+        <p>Move with <kbd>WASD</kbd> or arrows. Adjacent click also works.</p>
+        <p>Focus: <kbd>Space</kbd> · Reveal: <kbd>V</kbd> · Mark: <kbd>Enter</kbd></p>
+      </footer>
+    </div>
+
+    <div id="live-region" class="sr-only" aria-live="polite"></div>
+
+    <script src="game.js"></script>
+  </body>
+</html>

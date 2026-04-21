@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="nebula">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Discover Nova Chen's AI projects across research, product, and experimental playgrounds." />
+    <title>Projects — Nova Chen</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/css/styles.css" />
+  </head>
+  <body data-page="projects">
+    <canvas id="nebula-canvas" aria-hidden="true"></canvas>
+    <header class="site-header" id="top">
+      <a class="brand" href="index.html">
+        <span class="brand__mark">NC</span>
+        <span class="brand__text">Nova Chen</span>
+      </a>
+      <button class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="primary-nav">
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+        <span class="sr-only">Toggle navigation</span>
+      </button>
+      <nav class="site-nav" id="primary-nav" aria-label="Main navigation">
+        <ul>
+          <li><a href="index.html" data-nav="home">Home</a></li>
+          <li><a href="projects.html" data-nav="projects">Projects</a></li>
+          <li><a href="research.html" data-nav="research">Research</a></li>
+          <li><a href="about.html" data-nav="about">About</a></li>
+          <li><a href="sandbox.html" data-nav="sandbox">Sandbox</a></li>
+          <li><a href="contact.html" data-nav="contact">Contact</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main>
+      <section class="page-hero" aria-labelledby="projects-title">
+        <div data-reveal>
+          <p class="eyebrow">Case Studies</p>
+          <h1 id="projects-title">Playbooks for intelligent interfaces</h1>
+          <p class="section__lead">Each project engineers moments where machine learning feels collaborative, legible, and fun. Filter the work by discipline to find what resonates.</p>
+        </div>
+        <div class="filter-bar" role="radiogroup" aria-label="Filter projects by category" data-reveal style="--delay:90ms">
+          <button class="filter-bar__btn is-active" data-filter="all">All</button>
+          <button class="filter-bar__btn" data-filter="research">Research</button>
+          <button class="filter-bar__btn" data-filter="product">Product</button>
+          <button class="filter-bar__btn" data-filter="installation">Installation</button>
+          <button class="filter-bar__btn" data-filter="experiment">Experiment</button>
+        </div>
+      </section>
+
+      <section class="section section--flush" aria-live="polite">
+        <div class="projects-grid" id="project-grid"></div>
+      </section>
+
+      <section class="section section--accent" aria-labelledby="cta-title">
+        <div class="cta" data-reveal>
+          <h2 id="cta-title">Need a partner in AI exploration?</h2>
+          <p>Nova prototypes with velocity—from idea sprints to production deployments. Let’s scope your next experiment together.</p>
+          <a class="btn btn--primary" href="contact.html">Start a collaboration</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer" aria-label="Footer">
+      <div class="footer__primary">
+        <span class="brand__mark">NC</span>
+        <p>Nova Chen designs emergent AI experiences blending research, narrative, and speculative design.</p>
+      </div>
+      <ul class="footer__links">
+        <li><a href="mailto:hello@novalab.ai">hello@novalab.ai</a></li>
+        <li><a href="https://github.com/novalab" rel="noreferrer">GitHub</a></li>
+        <li><a href="https://dribbble.com/novalab" rel="noreferrer">Dribbble</a></li>
+        <li><a href="https://x.com/novalab" rel="noreferrer">X</a></li>
+      </ul>
+      <p class="footer__note">© <span id="year"></span> Nova Chen. Inspired by luminaries in responsible AI.</p>
+    </footer>
+
+    <script defer src="assets/js/data.js"></script>
+    <script defer src="assets/js/main.js"></script>
+  </body>
+</html>

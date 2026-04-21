@@ -1,0 +1,11 @@
+{
+  "name": "ready-on-start",
+  "event": "startup",
+  "matcher": "*",
+  "command": [
+    "sh",
+    "-c",
+    "if [ \"${CODEX_HOOK_CHILD:-}\" = \"1\" ]; then exit 0; fi; CODEX_HOOK_CHILD=1 codex \"Read AGENTS.md and say 'Ready'\""
+  ],
+  "on_failure": "continue"
+}

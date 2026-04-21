@@ -1,0 +1,85 @@
+{
+  "name": "PM Activation Verification",
+  "goal": "Add PM-specific readiness verification with retry logic to the worker spawn pipeline, replacing generic _wait_for_ready at stage 5 with _wait_for_pm_activation that polls for Professional Mode: ON",
+  "design_file": "docs/plans/2026-02-28-pm-activation-verification-design.md",
+  "tasks": [
+    {
+      "id": 1,
+      "name": "_wait_for_pm_activation + spawn_worker Retry (TDD)",
+      "description": "Add _wait_for_pm_activation method to OrchestratorTools, add pm_timeout and pm_max_retries params to spawn_worker, replace stages 4-5 with retry loop. TDD: write tests (RED), implement (GREEN). Update existing spawn_worker tests to mock PM activation.",
+      "allowed_files": [
+        "src/tron/orchestrator_mcp.py",
+        "tests/test_orchestrator_mcp.py"
+      ],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Write tests for _wait_for_pm_activation and spawn_worker retry (RED)",
+          "command": "edit tests/test_orchestrator_mcp.py",
+          "expected": "5 new test methods in 2 new classes, 3 existing tests updated with PM mock"
+        },
+        {
+          "description": "Run tests to verify they fail (RED)",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/test_orchestrator_mcp.py -v --tb=short",
+          "expected": "FAIL — AttributeError: _wait_for_pm_activation"
+        },
+        {
+          "description": "Implement _wait_for_pm_activation method on OrchestratorTools",
+          "command": "edit src/tron/orchestrator_mcp.py",
+          "expected": "New method added after _wait_for_ready"
+        },
+        {
+          "description": "Update spawn_worker signature with pm_timeout and pm_max_retries params",
+          "command": "edit src/tron/orchestrator_mcp.py",
+          "expected": "Two new params with defaults (30, 2)"
+        },
+        {
+          "description": "Replace stages 4-5 in spawn_worker with PM retry loop",
+          "command": "edit src/tron/orchestrator_mcp.py",
+          "expected": "Retry loop with logging, error dict on failure"
+        },
+        {
+          "description": "Run tests to verify they pass (GREEN)",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/test_orchestrator_mcp.py -v --tb=short",
+          "expected": "All tests pass"
+        },
+        {
+          "description": "Run full test suite",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/ -v --tb=short",
+          "expected": "All tests pass, no regressions"
+        },
+        {
+          "description": "Stage changes",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && git add src/tron/orchestrator_mcp.py tests/test_orchestrator_mcp.py",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Update MCP Wrapper Signature",
+      "description": "Update the FastMCP spawn_worker tool wrapper in _create_mcp_server to expose pm_timeout and pm_max_retries params, passing them through to tools.spawn_worker. No tests required: passthrough wrapper tested via Task 1.",
+      "allowed_files": [
+        "src/tron/orchestrator_mcp.py"
+      ],
+      "depends_on": [1],
+      "steps": [
+        {
+          "description": "Update FastMCP spawn_worker wrapper signature and call",
+          "command": "edit src/tron/orchestrator_mcp.py",
+          "expected": "pm_timeout and pm_max_retries added to wrapper, passed through to tools.spawn_worker"
+        },
+        {
+          "description": "Run full test suite",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/ -v --tb=short",
+          "expected": "All tests pass"
+        },
+        {
+          "description": "Stage changes",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && git add src/tron/orchestrator_mcp.py",
+          "expected": "Changes staged"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+Web Frontend owns the web UI for connecting accounts and using the unified inbox (inbox, conversations, search, settings, and error states). Hand off when you need screens built against backend contracts with accessibility and state coverage. You will receive a working UI slice with a test checklist and documented API dependencies. Do not delegate auth/token details or backend ingestion to this role.
+

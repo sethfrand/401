@@ -1,0 +1,32 @@
+services:
+  # Local-only sandbox preview: no Tailscale, no auth key required.
+  # Ports are bound to 127.0.0.1 so this is not reachable from your LAN.
+  app:
+    build: .
+    environment:
+      OFFBRAND_DRIVE_DATA_DIR: /data
+      OFFBRAND_DRIVE_HOST: 0.0.0.0
+      OFFBRAND_DRIVE_PORT: 8080
+      # Use multi-user mode in sandbox so you can test /setup, /login, /admin.
+      OFFBRAND_DRIVE_AUTH_MODE: "users"
+      # Prevent accidental first-admin takeover if you (mis)publish the sandbox beyond loopback.
+      # Override in your environment if desired.
+      OFFBRAND_DRIVE_SETUP_TOKEN: ${OFFBRAND_DRIVE_SETUP_TOKEN:-local-sandbox}
+      # Enable extra sandbox guardrails (Host allowlist).
+      OFFBRAND_DRIVE_SANDBOX: "true"
+      OFFBRAND_DRIVE_SANDBOX_ALLOWED_HOSTS: "localhost,127.0.0.1,[::1]"
+      # Optional legacy shared-token mode (not used when AUTH_MODE=users).
+      OFFBRAND_DRIVE_TOKEN: ${OFFBRAND_DRIVE_TOKEN:-}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - offbrand_data_local:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=2).read()"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  offbrand_data_local:

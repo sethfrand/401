@@ -1,0 +1,2 @@
+Product Lead owns MVP scope, provider feasibility decisions, and acceptance criteria for each checkpoint of the unified communications hub. Hand off to this role when you need explicit in/out decisions, a provider capability matrix, or release criteria. You will receive a checkpoint-scoped spec with testable acceptance criteria and a risk register. Do not delegate implementation details to this role.
+

@@ -1,0 +1,136 @@
+{
+  "name": "Capture-Pane Log Reader + Idle Notification Retry",
+  "goal": "Fix unreadable worker logs (use tmux capture-pane) and prevent silent loss of idle notifications when brain is unreachable",
+  "design_file": "docs/plans/2026-03-07-capture-pane-idle-retry-design.md",
+  "tasks": [
+    {
+      "id": 1,
+      "name": "Add capture_pane method to TmuxManager",
+      "description": "Add TmuxManager.capture_pane() that runs tmux capture-pane -p for rendered terminal output.",
+      "allowed_files": ["src/tron/tmux_manager.py", "tests/test_tmux_manager.py"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Add TestCapturePane class with test_capture_pane_returns_stdout and test_capture_pane_raises_on_dead_session. Add import subprocess to test file.",
+          "expected": "Two new tests added"
+        },
+        {
+          "description": "Run tests to verify RED",
+          "command": "python -m pytest tests/test_tmux_manager.py::TestCapturePane -v 2>&1 | tail -10",
+          "expected": "FAIL — capture_pane method does not exist"
+        },
+        {
+          "description": "Add capture_pane method to TmuxManager class after get_log_path",
+          "expected": "Method runs tmux capture-pane -p -t {name} -S -{lines} with check=True"
+        },
+        {
+          "description": "Run tests to verify GREEN",
+          "command": "python -m pytest tests/test_tmux_manager.py -v",
+          "expected": "All tests pass"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/tmux_manager.py tests/test_tmux_manager.py"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Update get_worker_log to use capture_pane",
+      "description": "Update OrchestratorTools.get_worker_log to prefer capture_pane with raw-log fallback.",
+      "allowed_files": ["src/tron/orchestrator_mcp.py", "tests/test_orchestrator_mcp.py"],
+      "depends_on": [1],
+      "steps": [
+        {
+          "description": "Add TestGetWorkerLogCapture class with test_prefers_capture_pane, test_falls_back_to_raw_log, test_raises_when_both_fail. Add import subprocess to test file.",
+          "expected": "Three new tests added"
+        },
+        {
+          "description": "Run tests to verify RED",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py::TestGetWorkerLogCapture -v 2>&1 | tail -10",
+          "expected": "FAIL — get_worker_log doesn't call capture_pane"
+        },
+        {
+          "description": "Replace get_worker_log: try capture_pane first, catch CalledProcessError, fall back to raw log with _strip_ansi",
+          "expected": "Method tries capture_pane then falls back to raw file"
+        },
+        {
+          "description": "Run tests to verify GREEN",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py -v",
+          "expected": "All tests pass"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/orchestrator_mcp.py tests/test_orchestrator_mcp.py"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Update /detail and /log handlers to use capture_pane",
+      "description": "Extract /detail and /log handlers into methods, update to use capture_pane with fallback.",
+      "allowed_files": ["src/tron/main.py", "tests/test_daemon.py"],
+      "depends_on": [1],
+      "steps": [
+        {
+          "description": "Add import subprocess and TestDetailLogCapturePane class with test_detail_uses_capture_pane, test_detail_falls_back_on_dead_session, test_log_uses_capture_pane.",
+          "expected": "Three new tests added"
+        },
+        {
+          "description": "Run tests to verify RED",
+          "command": "python -m pytest tests/test_daemon.py::TestDetailLogCapturePane -v 2>&1 | tail -10",
+          "expected": "FAIL — _handle_detail and _handle_log methods don't exist"
+        },
+        {
+          "description": "Add import subprocess to main.py. Extract inline /detail and /log handling into _handle_detail and _handle_log methods. Use capture_pane with CalledProcessError fallback to read_log_tail.",
+          "expected": "Two new methods, inline handlers replaced with method calls"
+        },
+        {
+          "description": "Run tests to verify GREEN",
+          "command": "python -m pytest tests/test_daemon.py -v",
+          "expected": "All tests pass"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/main.py tests/test_daemon.py"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Add idle notification retry logic",
+      "description": "Fix check_workers to retain .done marker when brain.send_message returns False, add logging.",
+      "allowed_files": ["src/tron/main.py", "tests/test_daemon.py"],
+      "depends_on": [3],
+      "steps": [
+        {
+          "description": "Add TestCheckWorkersMarkerRetry class with test_marker_kept_when_brain_unreachable and test_marker_removed_when_brain_reachable.",
+          "expected": "Two new tests added"
+        },
+        {
+          "description": "Run tests to verify RED",
+          "command": "python -m pytest tests/test_daemon.py::TestCheckWorkersMarkerRetry -v 2>&1 | tail -10",
+          "expected": "FAIL — marker is unconditionally removed"
+        },
+        {
+          "description": "Update check_workers: move os.remove after brain.send_message, only remove if returned True. Add logger.info on success, logger.warning on failure.",
+          "expected": "Marker retained on delivery failure, removed on success"
+        },
+        {
+          "description": "Run tests to verify GREEN",
+          "command": "python -m pytest tests/test_daemon.py -v",
+          "expected": "All tests pass"
+        },
+        {
+          "description": "Run full test suite across all modified test files",
+          "command": "python -m pytest tests/test_daemon.py tests/test_tmux_manager.py tests/test_orchestrator_mcp.py -v",
+          "expected": "All tests pass"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/main.py tests/test_daemon.py"
+        }
+      ]
+    }
+  ]
+}

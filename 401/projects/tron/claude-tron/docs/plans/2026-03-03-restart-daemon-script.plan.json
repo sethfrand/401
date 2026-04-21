@@ -1,0 +1,36 @@
+{
+  "name": "Daemon Restart Script",
+  "goal": "Create scripts/restart-daemon.sh that kills and restarts the Tron daemon, surviving daemon death via detached tmux session",
+  "design_file": "docs/plans/2026-03-03-restart-daemon-script-design.md",
+  "tasks": [
+    {
+      "id": 1,
+      "name": "Create scripts/restart-daemon.sh",
+      "description": "Create the scripts/ directory and write the two-phase bash restart script. Outer phase re-launches itself in a detached tron-restart tmux session. Inner phase kills the daemon via pgrep/SIGTERM/SIGKILL, kills the tron-daemon tmux session, then starts a new daemon via make run.",
+      "allowed_files": ["scripts/restart-daemon.sh"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Create scripts/restart-daemon.sh with the two-phase bash script content",
+          "command": null,
+          "expected": "File created at scripts/restart-daemon.sh"
+        },
+        {
+          "description": "Make the script executable",
+          "command": "chmod +x scripts/restart-daemon.sh",
+          "expected": "Exit 0, no output"
+        },
+        {
+          "description": "Verify syntax and executable bit",
+          "command": "bash -n scripts/restart-daemon.sh && echo 'syntax OK' && ls -la scripts/restart-daemon.sh",
+          "expected": "syntax OK, -rwxr-xr-x permissions"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add scripts/restart-daemon.sh",
+          "expected": "File staged"
+        }
+      ]
+    }
+  ]
+}

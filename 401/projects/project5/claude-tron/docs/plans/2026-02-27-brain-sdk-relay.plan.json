@@ -1,0 +1,129 @@
+{
+  "name": "Brain SDK Relay",
+  "goal": "Replace the tmux-based brain with a Claude Agent SDK subprocess that provides structured JSON I/O, enabling brain responses to be relayed to Slack",
+  "design_file": "docs/plans/2026-02-27-brain-sdk-relay-design.md",
+  "tasks": [
+    {
+      "id": 1,
+      "name": "Add claude-agent-sdk Dependency",
+      "description": "Add claude-agent-sdk to pyproject.toml dependencies, install, and verify import works. No tests required: dependency configuration file.",
+      "allowed_files": ["pyproject.toml"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Add claude-agent-sdk>=0.1.0 to dependencies list in pyproject.toml",
+          "command": "edit pyproject.toml dependencies section",
+          "expected": "File saved with claude-agent-sdk added"
+        },
+        {
+          "description": "Install updated dependencies",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && pip install -e \".[dev]\"",
+          "expected": "Installation succeeds, claude-agent-sdk installed"
+        },
+        {
+          "description": "Verify import works",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -c \"from claude_agent_sdk import query, ClaudeAgentOptions; print('OK')\"",
+          "expected": "OK"
+        },
+        {
+          "description": "Run full test suite to verify no regressions",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/ -v",
+          "expected": "73 passed"
+        },
+        {
+          "description": "Stage changes",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && git add pyproject.toml",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Create BrainClient with Tests (TDD)",
+      "description": "Write tests for BrainClient first (RED), then implement BrainClient class with async/sync queue bridge (GREEN). Tests cover state management and queue draining without requiring the SDK to be running.",
+      "allowed_files": ["tests/test_brain_client.py", "src/tron/brain_client.py"],
+      "depends_on": [1],
+      "steps": [
+        {
+          "description": "Write test file tests/test_brain_client.py with 7 tests covering initial state, send_message when not running, queue draining, restart_count, and safe shutdown",
+          "command": "create tests/test_brain_client.py",
+          "expected": "Test file created"
+        },
+        {
+          "description": "Run tests to verify they fail (RED phase)",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/test_brain_client.py -v",
+          "expected": "FAIL — ModuleNotFoundError: No module named 'tron.brain_client'"
+        },
+        {
+          "description": "Write BrainClient implementation in src/tron/brain_client.py with async/sync bridge, lazy SDK imports in _brain_session(), queue-based I/O",
+          "command": "create src/tron/brain_client.py",
+          "expected": "Implementation file created"
+        },
+        {
+          "description": "Run BrainClient tests (GREEN phase)",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/test_brain_client.py -v",
+          "expected": "7 passed"
+        },
+        {
+          "description": "Run full test suite to verify no regressions",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/ -v",
+          "expected": "80 passed (73 existing + 7 new)"
+        },
+        {
+          "description": "Stage changes",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && git add src/tron/brain_client.py tests/test_brain_client.py",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Wire BrainClient into main.py",
+      "description": "Replace BrainMonitor with BrainClient in main.py: update imports, constructor, add poll_brain_responses() method and loop call, update check_brain() to pass system_prompt directly, update main() startup and shutdown. No new tests required: daemon loop has no unit tests, integration-tested via make run.",
+      "allowed_files": ["src/tron/main.py"],
+      "depends_on": [2],
+      "steps": [
+        {
+          "description": "Remove 'import shlex' and replace 'from tron.brain_monitor import BrainMonitor' with 'from tron.brain_client import BrainClient'",
+          "command": "edit src/tron/main.py imports",
+          "expected": "Imports updated"
+        },
+        {
+          "description": "Update TronDaemon constructor: rename brain_monitor parameter to brain, update type annotation to BrainClient, update self.brain assignment",
+          "command": "edit src/tron/main.py TronDaemon.__init__",
+          "expected": "Constructor updated"
+        },
+        {
+          "description": "Add poll_brain_responses() method after poll_slack_commands() — drains brain response queue and posts to Slack with chunking for messages >39000 chars",
+          "command": "edit src/tron/main.py add method",
+          "expected": "Method added"
+        },
+        {
+          "description": "Add self.poll_brain_responses() call to run() loop after poll_slack_commands()",
+          "command": "edit src/tron/main.py run() loop",
+          "expected": "Loop updated"
+        },
+        {
+          "description": "Update check_brain() to remove shlex.quote and brain_cmd construction, pass system_prompt directly to self.brain.restart()",
+          "command": "edit src/tron/main.py check_brain()",
+          "expected": "check_brain updated"
+        },
+        {
+          "description": "Update main() function: replace BrainMonitor with BrainClient, add brain.start() with system_prompt, update daemon constructor call, add brain.shutdown() to cleanup",
+          "command": "edit src/tron/main.py main()",
+          "expected": "main() updated"
+        },
+        {
+          "description": "Run full test suite to verify no regressions",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/ -v",
+          "expected": "80 passed"
+        },
+        {
+          "description": "Stage changes",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && git add src/tron/main.py",
+          "expected": "Changes staged"
+        }
+      ]
+    }
+  ]
+}

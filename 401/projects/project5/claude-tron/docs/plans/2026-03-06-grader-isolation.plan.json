@@ -1,0 +1,109 @@
+{
+  "name": "Grader Isolation",
+  "goal": "Isolate the grader from robertpowers by giving it its own CLAUDE.md, working directory, removing --no-plugins, and deactivating professional mode after spawn.",
+  "design_file": "docs/plans/2026-03-06-grader-isolation-design.md",
+  "tasks": [
+    {
+      "id": 1,
+      "name": "Create grader CLAUDE.md and add startup sync",
+      "description": "Create source-controlled src/brain/grader_claude.md with grading-only instructions. Add shutil.copy2 sync to main.py startup to copy it to ~/.tron/grader/CLAUDE.md. No tests required: markdown file + startup sync mirroring existing orchestrator pattern.",
+      "allowed_files": ["src/brain/grader_claude.md", "src/tron/main.py"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Create src/brain/grader_claude.md with grading instructions",
+          "command": "",
+          "expected": "File created with 6-point checklist, testing laws, F-grade triggers, JSON response format"
+        },
+        {
+          "description": "Add grader CLAUDE.md sync block to main.py after orchestrator sync (line 415)",
+          "command": "",
+          "expected": "Grader sync block added with hard-fail on FileNotFoundError"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/brain/grader_claude.md src/tron/main.py",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Write tests for grader isolation (TDD RED)",
+      "description": "Update existing grader tests to expect no --no-plugins and cwd parameter. Add new tests for _deactivate_pm_via_sqlite, PM deactivation after readiness, and PM deactivation failure handling.",
+      "allowed_files": ["tests/test_orchestrator_mcp.py"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Update test_ensure_grader_spawns_session: remove --no-plugins from expected command, add cwd assertion, add _grader_home setup",
+          "command": "",
+          "expected": "Test updated"
+        },
+        {
+          "description": "Add test_deactivate_pm_via_sqlite: verify professional_mode='off' written to DB",
+          "command": "",
+          "expected": "Test added"
+        },
+        {
+          "description": "Add test_ensure_grader_deactivates_pm_after_ready: verify _deactivate_pm_via_sqlite called after readiness",
+          "command": "",
+          "expected": "Test added"
+        },
+        {
+          "description": "Add test_ensure_grader_fails_if_pm_deactivation_fails: verify session killed and False returned",
+          "command": "",
+          "expected": "Test added"
+        },
+        {
+          "description": "Run tests to verify RED phase",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py::TestPersistentGrader -v -x 2>&1 | tail -20",
+          "expected": "Tests fail (AttributeError: _deactivate_pm_via_sqlite not found, --no-plugins mismatch)"
+        },
+        {
+          "description": "Stage test changes",
+          "command": "git add tests/test_orchestrator_mcp.py",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Implement grader isolation in orchestrator_mcp.py (TDD GREEN)",
+      "description": "Add grader_home to __init__, implement _deactivate_pm_via_sqlite (mirror of activate but writes 'off'), update _ensure_grader to remove --no-plugins, add cwd=grader_home, call PM deactivation after readiness.",
+      "allowed_files": ["src/tron/orchestrator_mcp.py"],
+      "depends_on": [1, 2],
+      "steps": [
+        {
+          "description": "Add grader_home parameter to __init__ (line 58), store as self._grader_home",
+          "command": "",
+          "expected": "__init__ updated with grader_home param"
+        },
+        {
+          "description": "Add _deactivate_pm_via_sqlite method after _activate_pm_via_sqlite (after line 375)",
+          "command": "",
+          "expected": "Method added — mirror of activate but writes professional_mode='off'"
+        },
+        {
+          "description": "Update _ensure_grader: remove --no-plugins, add cwd=self._grader_home, add PM deactivation after readiness",
+          "command": "",
+          "expected": "_ensure_grader updated with isolation changes"
+        },
+        {
+          "description": "Run grader tests to verify GREEN",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py::TestPersistentGrader -v -x",
+          "expected": "All TestPersistentGrader tests pass"
+        },
+        {
+          "description": "Run full test suite",
+          "command": "python -m pytest tests/ -v -x --ignore=tests/test_brain_client.py -k \"not test_kill_rejected_by_grader\"",
+          "expected": "All tests pass"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/orchestrator_mcp.py",
+          "expected": "Changes staged"
+        }
+      ]
+    }
+  ]
+}

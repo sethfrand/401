@@ -1,0 +1,47 @@
+{
+  "name": "Ollama Timeout Bypass",
+  "goal": "Add two timeout bypass strategies and a bash compatibility fix to the Ollama workflow test harness",
+  "design_file": "docs/plans/2026-02-28-ollama-timeout-bypass-design.md",
+  "tasks": [
+    {
+      "id": 1,
+      "name": "Add setup_ollama_timeout function and call in SETUP",
+      "description": "Insert setup_ollama_timeout() function after stop_proxy() and before the trap line. Add call to setup_ollama_timeout in the SETUP section before start_proxy. The function sets OLLAMA_LOAD_TIMEOUT=30m via launchctl, kills Ollama.app (which auto-restarts), and polls until Ollama is back.",
+      "allowed_files": ["/tmp/tron/ollama-tests/workflow-test-v7.sh"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Insert setup_ollama_timeout() function after line 75 (stop_proxy closing brace), before line 77 (trap comment). Include section header comment and the full function with launchctl setenv, pkill, and retry loop.",
+          "expected": "Function inserted between stop_proxy() and trap line"
+        },
+        {
+          "description": "Insert 'setup_ollama_timeout' call in SETUP section between the sqlite3 DB reset (line 339) and the '# Start keepalive proxy' comment (line 341).",
+          "expected": "setup_ollama_timeout called before start_proxy in SETUP"
+        },
+        {
+          "description": "Stage changes: git add /tmp/tron/ollama-tests/workflow-test-v7.sh",
+          "command": "git add /tmp/tron/ollama-tests/workflow-test-v7.sh",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Fix bash 3.2 compatibility on line 429",
+      "description": "Replace ${ACTION,,} (bash 4+ lowercase syntax) with $(echo \"$ACTION\" | tr 'A-Z' 'a-z') for macOS bash 3.2 compatibility.",
+      "allowed_files": ["/tmp/tron/ollama-tests/workflow-test-v7.sh"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Replace '${ACTION,,}' on line 429 with '$(echo \"$ACTION\" | tr 'A-Z' 'a-z')' so the line reads: run_turn \"$MESSAGE\" \"avatar-$(echo \"$ACTION\" | tr 'A-Z' 'a-z')\"",
+          "expected": "Line 429 uses tr instead of bash 4+ syntax"
+        },
+        {
+          "description": "Stage changes: git add /tmp/tron/ollama-tests/workflow-test-v7.sh",
+          "command": "git add /tmp/tron/ollama-tests/workflow-test-v7.sh",
+          "expected": "Changes staged"
+        }
+      ]
+    }
+  ]
+}

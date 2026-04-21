@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Shard Runner</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="top">
+        <div class="brand">
+          <div class="brand__name">Shard Runner</div>
+          <div class="brand__sub">Collect 25 shards in 60s. Avoid hazards.</div>
+        </div>
+        <div class="keys">
+          <span class="key">WASD</span><span class="key">Arrows</span> Move
+          <span class="sep">•</span>
+          <span class="key">Space</span> Pause
+          <span class="sep">•</span>
+          <span class="key">Enter</span> Start/Restart
+        </div>
+      </header>
+
+      <section class="stage">
+        <canvas id="game" width="960" height="540" aria-label="Shard Runner game canvas"></canvas>
+        <div class="hint" id="hint">
+          If the game looks blurry, try reloading the page.
+        </div>
+      </section>
+
+      <footer class="foot">
+        <div class="foot__left">Vanilla JS canvas. No libraries.</div>
+        <div class="foot__right">MVP build</div>
+      </footer>
+    </main>
+
+    <script src="./game.js"></script>
+  </body>
+</html>
+

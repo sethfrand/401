@@ -1,0 +1,14 @@
+.git
+.idea
+.venv
+__pycache__
+*.pyc
+.DS_Store
+
+# Local dev data; in containers we use a volume at /data.
+data
+
+tests
+uv.lock
+pyproject.toml
+

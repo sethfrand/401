@@ -1,0 +1,62 @@
+{
+  "name": "Brain Monitoring, Test Patience, and Active Worker Navigation",
+  "goal": "Update brain instruction files to add test patience rules, active worker navigation, structured polling cadence, and reconcile contradictory monitoring rules",
+  "design_file": "docs/plans/2026-03-07-brain-monitoring-and-patience-design.md",
+  "tasks": [
+    {
+      "id": 1,
+      "name": "Add test patience rules and check-in decision framework",
+      "description": "Add 'When NOT to Kill a Worker' section and 'Check-In Decision Framework' table to orchestrator_claude.md. No tests required: pure prompt text change.",
+      "allowed_files": ["src/brain/orchestrator_claude.md"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Add 'When NOT to Kill a Worker' section after line 81 (after 'You MUST NOT' list, before '### 2. Brainstorming'). Contains 3 questions to answer before killing, valid kill triggers, and NEVER kill triggers.",
+          "expected": "New section present between 'You MUST NOT' list and '### 2. Brainstorming'"
+        },
+        {
+          "description": "Add 'Check-In Decision Framework' section immediately after 'When NOT to Kill a Worker'. Contains table with 5 observations and corresponding actions.",
+          "expected": "Decision framework table present after kill patience section"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/brain/orchestrator_claude.md"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Replace monitoring cadence and add active navigation instructions",
+      "description": "Replace the existing monitoring cadence block (lines 63-69) with phase-based polling table and active vs passive navigation distinction. No tests required: pure prompt text change.",
+      "allowed_files": ["src/brain/orchestrator_claude.md"],
+      "depends_on": [1],
+      "steps": [
+        {
+          "description": "Replace lines 63-69 (Post-spawn monitoring cadence numbered list) with phase-based polling cadence table (PM Activation/60s, Brainstorming-Design/2min, Plan Writing/5min, Execution/10min, Test runs/15min) and active navigation vs passive monitoring distinction.",
+          "expected": "Old numbered cadence replaced with table and navigation instructions"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/brain/orchestrator_claude.md"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Reconcile system_prompt.md polling rules",
+      "description": "Replace the blanket 'Prohibited: polling' block (lines 254-264) in system_prompt.md with a 'Monitoring Rules' section that references orchestrator_claude.md cadence. No tests required: pure prompt text change.",
+      "allowed_files": ["src/brain/system_prompt.md"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Replace lines 254-264 (### Prohibited block with anti-polling rules and exception) with ### Monitoring Rules section referencing orchestrator_claude.md cadence, decision framework, and idle-without-notification flag rule.",
+          "expected": "Old Prohibited block replaced with Monitoring Rules referencing orchestrator_claude.md"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/brain/system_prompt.md"
+        }
+      ]
+    }
+  ]
+}

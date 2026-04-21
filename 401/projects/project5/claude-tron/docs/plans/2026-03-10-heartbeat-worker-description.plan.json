@@ -1,0 +1,74 @@
+{
+  "name": "Heartbeat Worker Description",
+  "goal": "Show worker objective in heartbeat instead of 'no task' by storing description on worker row",
+  "design_file": "docs/plans/2026-03-10-heartbeat-worker-description-design.md",
+  "tasks": [
+    {
+      "id": 1,
+      "name": "DB schema + worker_registry — Add description column and pass-through",
+      "description": "Add description TEXT column to workers table in db.py, add description parameter to register_worker in worker_registry.py, verify with tests.",
+      "allowed_files": ["src/tron/db.py", "src/tron/worker_registry.py", "tests/test_worker_registry.py"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Write tests for description in register_worker and get_running_workers",
+          "command": "python -m pytest tests/test_worker_registry.py -v -k description",
+          "expected": "FAIL — description column does not exist yet"
+        },
+        {
+          "description": "Add description column to workers CREATE TABLE in db.py and description parameter to register_worker in worker_registry.py",
+          "command": "python -m pytest tests/test_worker_registry.py -v",
+          "expected": "All tests pass"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/db.py src/tron/worker_registry.py tests/test_worker_registry.py",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "main.py — Wire description through spawn and simplify heartbeat",
+      "description": "Update post_heartbeat to read w['description'] directly instead of calling get_task_description. Pass description=objective in _handle_spawn_worker. Update heartbeat tests.",
+      "allowed_files": ["src/tron/main.py", "tests/test_daemon.py"],
+      "depends_on": [1],
+      "steps": [
+        {
+          "description": "Update heartbeat tests to expect description from worker row instead of task join",
+          "command": "python -m pytest tests/test_daemon.py::TestHeartbeatWorkerListing -v",
+          "expected": "FAIL — post_heartbeat still calls get_task_description"
+        },
+        {
+          "description": "Simplify post_heartbeat to read w.get('description') directly, pass description=objective in _handle_spawn_worker",
+          "command": "python -m pytest tests/test_daemon.py -v",
+          "expected": "All tests pass"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/main.py tests/test_daemon.py",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "orchestrator_mcp.py — Wire description at MCP spawn path",
+      "description": "No tests required: single keyword argument addition to existing register_worker call already tested in Task 1. Pass description=objective in spawn_worker.",
+      "allowed_files": ["src/tron/orchestrator_mcp.py"],
+      "depends_on": [1],
+      "steps": [
+        {
+          "description": "Add description=objective keyword argument to register_worker call in spawn_worker",
+          "command": "python -m pytest tests/test_orchestrator_mcp.py -v 2>&1 | tail -5",
+          "expected": "All 82 tests pass"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/orchestrator_mcp.py",
+          "expected": "Changes staged"
+        }
+      ]
+    }
+  ]
+}

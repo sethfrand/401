@@ -1,0 +1,223 @@
+{
+  "name": "Brain Research, Ollama Management & Worker Spawn Improvements",
+  "goal": "Add research MCP server (web search/fetch), ollama management MCP server (model lifecycle), fix worker spawn pipeline with readiness polling and auto professional mode, and model-specific ollama spawning",
+  "design_file": "docs/plans/2026-02-28-brain-research-ollama-spawn-design.md",
+  "tasks": [
+    {
+      "id": 1,
+      "name": "Research MCP Server + Dependencies (TDD)",
+      "description": "Add duckduckgo_search and html2text to pyproject.toml, create research_mcp.py with web_search and web_fetch tools, create tests with mocked HTTP. TDD: write tests (RED), implement (GREEN).",
+      "allowed_files": [
+        "pyproject.toml",
+        "src/tron/research_mcp.py",
+        "tests/test_research_mcp.py"
+      ],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Add duckduckgo_search and html2text to pyproject.toml dependencies",
+          "command": "edit pyproject.toml",
+          "expected": "Dependencies added"
+        },
+        {
+          "description": "Install updated dependencies",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && pip install -e '.[dev]'",
+          "expected": "Successfully installed duckduckgo_search and html2text"
+        },
+        {
+          "description": "Write tests for ResearchTools (RED)",
+          "command": "create tests/test_research_mcp.py",
+          "expected": "6 test methods across TestWebSearch and TestWebFetch"
+        },
+        {
+          "description": "Run tests to verify they fail (RED)",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/test_research_mcp.py -v",
+          "expected": "FAIL — ModuleNotFoundError: No module named 'tron.research_mcp'"
+        },
+        {
+          "description": "Implement ResearchTools with web_search and web_fetch (GREEN)",
+          "command": "create src/tron/research_mcp.py",
+          "expected": "ResearchTools class with FastMCP server wrapper"
+        },
+        {
+          "description": "Run tests to verify they pass (GREEN)",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/test_research_mcp.py -v",
+          "expected": "6 passed"
+        },
+        {
+          "description": "Run full test suite",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/ -v",
+          "expected": "All tests pass, 0 warnings"
+        },
+        {
+          "description": "Stage changes",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && git add pyproject.toml src/tron/research_mcp.py tests/test_research_mcp.py",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Ollama Management MCP Server (TDD)",
+      "description": "Create ollama_mcp.py with list_models, show_model, list_running, pull_model, remove_model, create_model tools wrapping ollama CLI via subprocess. Create tests with mocked subprocess. TDD: write tests (RED), implement (GREEN).",
+      "allowed_files": [
+        "src/tron/ollama_mcp.py",
+        "tests/test_ollama_mcp.py"
+      ],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Write tests for OllamaTools (RED)",
+          "command": "create tests/test_ollama_mcp.py",
+          "expected": "11 test methods across 7 test classes"
+        },
+        {
+          "description": "Run tests to verify they fail (RED)",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/test_ollama_mcp.py -v",
+          "expected": "FAIL — ModuleNotFoundError"
+        },
+        {
+          "description": "Implement OllamaTools with 6 tools and FastMCP wrapper (GREEN)",
+          "command": "create src/tron/ollama_mcp.py",
+          "expected": "OllamaTools class with FastMCP server wrapper"
+        },
+        {
+          "description": "Run tests to verify they pass (GREEN)",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/test_ollama_mcp.py -v",
+          "expected": "11 passed"
+        },
+        {
+          "description": "Run full test suite",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/ -v",
+          "expected": "All tests pass, 0 warnings"
+        },
+        {
+          "description": "Stage changes",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && git add src/tron/ollama_mcp.py tests/test_ollama_mcp.py",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Worker Spawn Pipeline (TDD)",
+      "description": "Add model_name to spawn_worker, require it for ollama, construct dynamic command. Add ensure_worker_trusted and _wait_for_ready to OrchestratorTools. Send /activate-professional-mode before objective. Remove static ollama entry from WORKER_COMMANDS in both orchestrator_mcp.py and main.py. TDD: write tests (RED), implement (GREEN).",
+      "allowed_files": [
+        "src/tron/orchestrator_mcp.py",
+        "tests/test_orchestrator_mcp.py",
+        "src/tron/main.py"
+      ],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Write tests for spawn improvements (RED)",
+          "command": "edit tests/test_orchestrator_mcp.py",
+          "expected": "4 new test methods in 3 new test classes"
+        },
+        {
+          "description": "Run tests to verify they fail (RED)",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/test_orchestrator_mcp.py -v",
+          "expected": "3+ FAIL"
+        },
+        {
+          "description": "Implement spawn improvements in orchestrator_mcp.py (GREEN)",
+          "command": "edit src/tron/orchestrator_mcp.py",
+          "expected": "WORKER_COMMANDS updated, ensure_worker_trusted added, _wait_for_ready added, spawn_worker rewritten"
+        },
+        {
+          "description": "Update main.py WORKER_COMMANDS and _handle_spawn_worker",
+          "command": "edit src/tron/main.py",
+          "expected": "Ollama removed from WORKER_COMMANDS, _handle_spawn_worker updated"
+        },
+        {
+          "description": "Run tests to verify they pass (GREEN)",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/test_orchestrator_mcp.py -v",
+          "expected": "All tests pass (12+)"
+        },
+        {
+          "description": "Run full test suite",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/ -v",
+          "expected": "All tests pass, 0 warnings"
+        },
+        {
+          "description": "Stage changes",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && git add src/tron/orchestrator_mcp.py tests/test_orchestrator_mcp.py src/tron/main.py",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Tool Guard + MCP Discovery (TDD)",
+      "description": "Extend _tool_guard_logic to classify research tools as ungated, ollama-manager query tools as ungated, ollama-manager mutation tools as gated. Add MCP discovery for research_mcp.py and ollama_mcp.py in start() and _brain_session(). TDD: write tests (RED), implement (GREEN).",
+      "allowed_files": [
+        "src/tron/brain_client.py",
+        "tests/test_brain_client.py"
+      ],
+      "depends_on": [1, 2],
+      "steps": [
+        {
+          "description": "Write tests for tool guard and MCP discovery (RED)",
+          "command": "edit tests/test_brain_client.py",
+          "expected": "10 new test methods in 2 new test classes"
+        },
+        {
+          "description": "Run tests to verify they fail (RED)",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/test_brain_client.py -v",
+          "expected": "10+ FAIL"
+        },
+        {
+          "description": "Implement tool guard updates and MCP discovery in brain_client.py (GREEN)",
+          "command": "edit src/tron/brain_client.py",
+          "expected": "GATED_TOOLS expanded, OLLAMA_QUERY_TOOLS added, _tool_guard_logic updated, start() and _brain_session() updated"
+        },
+        {
+          "description": "Run tests to verify they pass (GREEN)",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/test_brain_client.py -v",
+          "expected": "45 passed"
+        },
+        {
+          "description": "Run full test suite",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/ -v",
+          "expected": "All tests pass, 0 warnings"
+        },
+        {
+          "description": "Stage changes",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && git add src/tron/brain_client.py tests/test_brain_client.py",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Brain System Prompt Update",
+      "description": "Add Research Tools and Ollama Management Tools sections to the brain system prompt. Update worker type selection table. No tests required: documentation-only change.",
+      "allowed_files": [
+        "src/brain/system_prompt.md"
+      ],
+      "depends_on": [1, 2, 3, 4],
+      "steps": [
+        {
+          "description": "Add Research Tools section after Analysis Tools",
+          "command": "edit src/brain/system_prompt.md",
+          "expected": "Research tools documented with parameter tables"
+        },
+        {
+          "description": "Add Ollama Management Tools section",
+          "command": "edit src/brain/system_prompt.md",
+          "expected": "6 ollama tools documented (3 ungated, 3 gated)"
+        },
+        {
+          "description": "Update ollama row in Worker Type Selection table",
+          "command": "edit src/brain/system_prompt.md",
+          "expected": "model_name requirement noted"
+        },
+        {
+          "description": "Stage changes",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && git add src/brain/system_prompt.md",
+          "expected": "Changes staged"
+        }
+      ]
+    }
+  ]
+}

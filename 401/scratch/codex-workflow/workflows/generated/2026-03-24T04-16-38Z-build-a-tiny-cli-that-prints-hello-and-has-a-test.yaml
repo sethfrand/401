@@ -1,0 +1,34 @@
+version: 1
+defaults:
+  sandbox: workspace-write
+steps:
+  - id: inspect
+    role: meta_agent
+    prompt: |
+      Inspect the repository and summarize the current structure, available languages, and existing build or test tooling.
+
+      Identify the simplest viable implementation path for a tiny CLI that prints hello and has a test. If the repo is effectively empty, say so and recommend a minimal stack in the handoff_summary.
+  - id: spec
+    role: meta_agent
+    prompt: |
+      Turn the project brief into a short SPEC.md at the repo root.
+
+      Include goals, non-goals, chosen language and test approach, the CLI entrypoint behavior, the expected test command, and a definition of done. Keep the scope minimal and implementation-ready so the next step can plan without reinterpreting the brief.
+  - id: plan
+    role: agent-workflows/workflow-builder
+    prompt: |
+      Create a concrete implementation plan based on SPEC.md and the previous handoff.
+
+      Produce an ordered sequence with checkpoints for scaffolding, CLI implementation, test creation, and verification. Name the exact command(s) the implement step should run, note any assumptions you are making, and surface blockers early by returning status "fail" only if the repo state prevents a safe minimal implementation.
+  - id: implement
+    role: meta_agent
+    prompt: |
+      Implement the project according to SPEC.md and the plan.
+
+      Build the smallest working CLI that prints hello, add at least one automated test, and run the planned verification command(s). If a command fails, fix the issue when it is safe to do so and update the handoff_summary with the files changed, commands run, and any remaining risk.
+  - id: verify
+    role: meta_agent
+    prompt: |
+      Re-run the verification command(s) from scratch and confirm the delivered behavior matches SPEC.md.
+
+      Summarize whether the CLI prints hello, whether the test suite passes, and any remaining gaps or follow-up items. Return status "fail" only if the implemented result is not actually working.

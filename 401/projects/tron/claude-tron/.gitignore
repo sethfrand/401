@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.env
+data/db/*.db
+data/db/*.db-shm
+data/db/*.db-wal
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.venv/
+/tmp/tron-*
+.tmp.driveupload
+.tmp.drivedownload

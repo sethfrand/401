@@ -1,0 +1,11 @@
+{
+  "name": "startup-smoke",
+  "event": "startup",
+  "matcher": "*",
+  "command": [
+    "sh",
+    "-c",
+    "echo \"$(date) startup fired now\" >> /tmp/codex-startup-hook.log"
+  ],
+  "on_failure": "continue"
+}

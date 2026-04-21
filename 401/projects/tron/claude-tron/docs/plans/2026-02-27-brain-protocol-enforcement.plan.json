@@ -1,0 +1,138 @@
+{
+  "name": "Brain Protocol Enforcement",
+  "goal": "Enforce that the brain can ONLY orchestrate and MUST delegate all work to workers, with proper worker type routing and interactive spawning",
+  "design_file": "docs/plans/2026-02-27-brain-protocol-enforcement-design.md",
+  "tasks": [
+    {
+      "id": 1,
+      "name": "Add get_running_workers_by_type to WorkerRegistry (TDD)",
+      "description": "Add a method to filter running workers by type, needed for ollama singleton enforcement.",
+      "allowed_files": ["tests/test_worker_registry.py", "src/tron/worker_registry.py"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Add TestWorkersByType test class with 3 tests to tests/test_worker_registry.py",
+          "command": "edit tests/test_worker_registry.py",
+          "expected": "3 new tests added after TestWorkers class"
+        },
+        {
+          "description": "Run new tests to verify they fail (RED phase)",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/test_worker_registry.py::TestWorkersByType -v",
+          "expected": "FAIL — AttributeError: 'WorkerRegistry' object has no attribute 'get_running_workers_by_type'"
+        },
+        {
+          "description": "Add get_running_workers_by_type method to WorkerRegistry after get_running_workers",
+          "command": "edit src/tron/worker_registry.py",
+          "expected": "Method added with SQL query filtering by status='running' AND type=?"
+        },
+        {
+          "description": "Run worker registry tests (GREEN phase)",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/test_worker_registry.py -v",
+          "expected": "11 passed (8 existing + 3 new)"
+        },
+        {
+          "description": "Run full test suite to verify no regressions",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/ -v",
+          "expected": "84 passed"
+        },
+        {
+          "description": "Stage changes",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && git add tests/test_worker_registry.py src/tron/worker_registry.py",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Brain Tool Restrictions (TDD)",
+      "description": "Remove Bash from brain's allowed tools, add ALLOWED_TOOLS class constant, add check_write_allowed static method, wire can_use_tool callback into ClaudeAgentOptions.",
+      "allowed_files": ["tests/test_brain_client.py", "src/tron/brain_client.py"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Add TestBrainToolRestrictions test class with 8 tests to tests/test_brain_client.py",
+          "command": "edit tests/test_brain_client.py",
+          "expected": "8 new tests added after TestBrainClient class"
+        },
+        {
+          "description": "Run new tests to verify they fail (RED phase)",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/test_brain_client.py::TestBrainToolRestrictions -v",
+          "expected": "FAIL — AttributeError: type object 'BrainClient' has no attribute 'ALLOWED_TOOLS'"
+        },
+        {
+          "description": "Add ALLOWED_TOOLS class constant and check_write_allowed static method to BrainClient",
+          "command": "edit src/tron/brain_client.py",
+          "expected": "ALLOWED_TOOLS = ['Read', 'Grep', 'Glob', 'Write'] and check_write_allowed static method added"
+        },
+        {
+          "description": "Update _brain_session to use ALLOWED_TOOLS and add can_use_tool callback with _tool_guard",
+          "command": "edit src/tron/brain_client.py",
+          "expected": "options uses self.ALLOWED_TOOLS and can_use_tool=_tool_guard"
+        },
+        {
+          "description": "Run brain client tests (GREEN phase)",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/test_brain_client.py -v",
+          "expected": "16 passed (8 existing + 8 new)"
+        },
+        {
+          "description": "Run full test suite to verify no regressions",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/ -v",
+          "expected": "84+ passed"
+        },
+        {
+          "description": "Stage changes",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && git add tests/test_brain_client.py src/tron/brain_client.py",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Worker Type Routing and Interactive Spawn",
+      "description": "Add WORKER_COMMANDS routing dict, rewrite _handle_spawn_worker for interactive sessions with ollama singleton enforcement. No tests required: daemon spawn code has no unit tests (integration-tested via make run).",
+      "allowed_files": ["src/tron/main.py"],
+      "depends_on": [1],
+      "steps": [
+        {
+          "description": "Add WORKER_COMMANDS module-level dict after logger definition in main.py",
+          "command": "edit src/tron/main.py",
+          "expected": "WORKER_COMMANDS dict with claude-opus, claude-sonnet, ollama entries added after line 28"
+        },
+        {
+          "description": "Replace _handle_spawn_worker method with new implementation: type validation, ollama singleton check, interactive spawn, send objective via send_keys",
+          "command": "edit src/tron/main.py",
+          "expected": "_handle_spawn_worker rewritten with WORKER_COMMANDS lookup, ollama singleton, interactive spawn"
+        },
+        {
+          "description": "Run full test suite to verify no regressions",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && python3 -m pytest tests/ -v",
+          "expected": "92 passed"
+        },
+        {
+          "description": "Stage changes",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && git add src/tron/main.py",
+          "expected": "Changes staged"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Update Brain System Prompt",
+      "description": "Replace brain system prompt with updated version: explicit worker types, enforcement language, tool restrictions documentation. No tests required: system prompt is a documentation/configuration file.",
+      "allowed_files": ["src/brain/system_prompt.md"],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Replace entire src/brain/system_prompt.md with updated prompt containing worker type table, enforcement section, and safety rules",
+          "command": "edit src/brain/system_prompt.md",
+          "expected": "System prompt updated with worker types, tool restriction docs, and enforcement language"
+        },
+        {
+          "description": "Stage changes",
+          "command": "cd /Users/roberthyatt/Code/claude-tron && git add src/brain/system_prompt.md",
+          "expected": "Changes staged"
+        }
+      ]
+    }
+  ]
+}

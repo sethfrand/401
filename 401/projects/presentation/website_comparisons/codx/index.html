@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Color Click</title>
+  <style>
+    :root {
+      --bg: #f6f1e7;
+      --fg: #1f1f1f;
+      --accent: #ff7a59;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+    body {
+      font-family: Georgia, "Times New Roman", serif;
+      background: var(--bg);
+      color: var(--fg);
+      display: grid;
+      place-items: center;
+      transition: background 300ms ease, color 300ms ease;
+    }
+    .card {
+      padding: 40px 56px;
+      border: 2px solid var(--fg);
+      border-radius: 12px;
+      cursor: pointer;
+      user-select: none;
+      text-align: center;
+      transition: border-color 300ms ease, transform 200ms ease;
+      background: rgba(255,255,255,0.65);
+      backdrop-filter: blur(2px);
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+    .hint {
+      margin-top: 8px;
+      font-size: 14px;
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body>
+  <div class="card" id="clicker" role="button" aria-label="Change colors">
+    <div>Click anywhere inside to change colors</div>
+    <div class="hint">Simple color shuffle</div>
+  </div>
+
+  <script>
+    const palettes = [
+      { bg: '#f6f1e7', fg: '#1f1f1f', accent: '#ff7a59' },
+      { bg: '#0f1b2d', fg: '#f2e9dc', accent: '#9bff64' },
+      { bg: '#2b1f2f', fg: '#f8f3ee', accent: '#f7b32b' },
+      { bg: '#f2f5ff', fg: '#1a1742', accent: '#6a5cff' },
+      { bg: '#fff7f0', fg: '#2a1300', accent: '#ff4d6d' },
+    ];
+
+    const root = document.documentElement;
+    const clicker = document.getElementById('clicker');
+    let index = 0;
+
+    function applyPalette(p) {
+      root.style.setProperty('--bg', p.bg);
+      root.style.setProperty('--fg', p.fg);
+      root.style.setProperty('--accent', p.accent);
+    }
+
+    clicker.addEventListener('click', () => {
+      index = (index + 1) % palettes.length;
+      applyPalette(palettes[index]);
+    });
+  </script>
+</body>
+</html>

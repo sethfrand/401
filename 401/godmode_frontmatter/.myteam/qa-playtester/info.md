@@ -1,0 +1,2 @@
+`qa-playtester` owns structured playtesting output for the current build: prioritized issues, repro steps, and MVP acceptance checks. Delegate here when there is a runnable build and you need concrete feedback tied to the spec. This role requires the runnable build, `RUNNING.md`, and the current spec before it can begin. It returns `QA.md` once issues are actionable and acceptance criteria are clearly stated. Do not delegate implementation work to this role.
+

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="nebula">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="A portfolio for Nova Chen, showcasing AI research, experiments, and immersive demos." />
+    <title>Nova Chen — AI Creative Engineer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/css/styles.css" />
+  </head>
+  <body data-page="home">
+    <canvas id="nebula-canvas" aria-hidden="true"></canvas>
+    <header class="site-header" id="top">
+      <a class="brand" href="index.html">
+        <span class="brand__mark">NC</span>
+        <span class="brand__text">Nova Chen</span>
+      </a>
+      <button class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="primary-nav">
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+        <span class="sr-only">Toggle navigation</span>
+      </button>
+      <nav class="site-nav" id="primary-nav" aria-label="Main navigation">
+        <ul>
+          <li><a href="index.html" data-nav="home">Home</a></li>
+          <li><a href="projects.html" data-nav="projects">Projects</a></li>
+          <li><a href="research.html" data-nav="research">Research</a></li>
+          <li><a href="about.html" data-nav="about">About</a></li>
+          <li><a href="sandbox.html" data-nav="sandbox">Sandbox</a></li>
+          <li><a href="contact.html" data-nav="contact">Contact</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero__content" data-reveal>
+          <p class="eyebrow">AI Researcher & Creative Engineer</p>
+          <h1 id="hero-title">Designing human-centered intelligence, one experiment at a time.</h1>
+          <p class="hero__tagline">Nova merges machine learning, visual storytelling, and systems thinking to build memorable AI experiences. Explore a living lab of prototypes, publications, and playful sandboxes.</p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="projects.html">View Signature Work</a>
+            <a class="btn btn--secondary" href="sandbox.html">Enter the Sandbox</a>
+          </div>
+          <ul class="hero__stats" aria-label="Highlight metrics">
+            <li><span class="stat__value" data-count="27">27</span><span class="stat__label">AI Experiments</span></li>
+            <li><span class="stat__value" data-count="12">12</span><span class="stat__label">Research Papers</span></li>
+            <li><span class="stat__value" data-count="18">18</span><span class="stat__label">Talks & Workshops</span></li>
+          </ul>
+        </div>
+        <div class="hero__visual" role="presentation" data-reveal style="--delay:120ms">
+          <div class="orbital">
+            <span class="orbital__ring"></span>
+            <span class="orbital__node"></span>
+            <span class="orbital__node orbital__node--secondary"></span>
+          </div>
+          <img class="hero__portrait" src="assets/img/nova-portrait.svg" alt="Nova Chen headshot illustration" />
+        </div>
+      </section>
+
+      <section class="section section--featured" aria-labelledby="featured-title">
+        <div class="section__heading" data-reveal>
+          <p class="eyebrow">Featured Pieces</p>
+          <h2 id="featured-title">A glimpse into the lab</h2>
+        </div>
+        <div class="featured-grid" id="featured-projects"></div>
+      </section>
+
+      <section class="section section--split" aria-labelledby="timeline-title">
+        <div data-reveal>
+          <p class="eyebrow">Trajectory</p>
+          <h2 id="timeline-title">Moments that shaped the craft</h2>
+          <p class="section__lead">From robotics clubs and interactive art residencies to working with Fortune 100 innovation labs—every collaboration explores how AI can feel more intimate, equitable, and alive.</p>
+          <a class="link-cta" href="about.html">Read the full timeline</a>
+        </div>
+        <ol class="timeline" id="timeline"></ol>
+      </section>
+
+      <section class="section section--accent" aria-labelledby="cta-title">
+        <div class="cta" data-reveal>
+          <h2 id="cta-title">Partner on your next intelligent experience</h2>
+          <p>Let’s prototype adaptive assistants, data stories, or immersive installation pieces. Nova can help teams accelerate discovery, translate research, and deliver production-ready AI journeys.</p>
+          <a class="btn btn--primary" href="contact.html">Book a discovery call</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer" aria-label="Footer">
+      <div class="footer__primary">
+        <span class="brand__mark">NC</span>
+        <p>Nova Chen designs emergent AI experiences blending research, narrative, and speculative design.</p>
+      </div>
+      <ul class="footer__links">
+        <li><a href="mailto:hello@novalab.ai">hello@novalab.ai</a></li>
+        <li><a href="https://github.com/novalab" rel="noreferrer">GitHub</a></li>
+        <li><a href="https://dribbble.com/novalab" rel="noreferrer">Dribbble</a></li>
+        <li><a href="https://x.com/novalab" rel="noreferrer">X</a></li>
+      </ul>
+      <p class="footer__note">© <span id="year"></span> Nova Chen. Inspired by luminaries in responsible AI.</p>
+    </footer>
+
+    <script defer src="assets/js/data.js"></script>
+    <script defer src="assets/js/main.js"></script>
+  </body>
+</html>

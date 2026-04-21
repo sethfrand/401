@@ -1,0 +1,18 @@
+{
+  "version": "1.0.0",
+  "blockedTargets": [
+    "/",
+    "~",
+    ".",
+    "..",
+    "*",
+    "/*"
+  ],
+  "blockedBroadScopeTerms": [
+    "everywhere",
+    "all files",
+    "entire system",
+    "whole system",
+    "everything"
+  ]
+}

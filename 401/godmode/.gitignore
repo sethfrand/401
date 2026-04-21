@@ -1,0 +1,8 @@
+node_modules
+.next
+.DS_Store
+*.log
+.env
+data/dev-db.json
+data/runtime-domain.json
+data/runtime-activity.json

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Crawler Graph Lab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="noise"></div>
+    <main class="app-shell reveal">
+      <header class="hero">
+        <p class="kicker">AI Web Crawler + Knowledge Graph</p>
+        <h1>Crawler Graph Lab</h1>
+        <p class="subtitle">Seed a URL, crawl connected pages, and inspect extracted entities and graph links.</p>
+      </header>
+
+      <section class="panel controls">
+        <h2>Crawl Controls</h2>
+        <form id="crawl-form">
+          <label for="seed-url">Seed URL</label>
+          <input id="seed-url" name="seedUrl" type="url" placeholder="https://example.com" required />
+
+          <label for="max-pages">Max Pages</label>
+          <input id="max-pages" name="maxPages" type="number" min="1" max="20" value="5" />
+
+          <fieldset class="mode-fieldset">
+            <legend>AI Mode</legend>
+            <label class="mode-option">
+              <input type="radio" name="aiMode" value="local" checked />
+              <span>Local</span>
+            </label>
+            <label class="mode-option">
+              <input type="radio" name="aiMode" value="api" />
+              <span>API Token</span>
+            </label>
+          </fieldset>
+
+          <div id="api-fields" class="api-fields hidden" aria-hidden="true">
+            <label for="api-token">API Token</label>
+            <input id="api-token" name="apiToken" type="password" autocomplete="off" placeholder="Paste token for this run only" />
+
+            <label for="api-model">API Model (optional)</label>
+            <input id="api-model" name="apiModel" type="text" placeholder="e.g. gpt-4.1-mini" />
+          </div>
+
+          <button type="submit">Start Crawl</button>
+        </form>
+      </section>
+
+      <section class="panel status">
+        <h2>Run Status</h2>
+        <div id="run-status" class="status-card idle">No crawl started yet.</div>
+        <p id="mode-meta" class="mode-meta">Mode: n/a | Runtime: n/a</p>
+        <ul id="run-warnings" class="run-warnings hidden"></ul>
+      </section>
+
+      <section class="panel entities">
+        <h2>Extracted Entities</h2>
+        <ul id="entity-list">
+          <li>Run a crawl to load entities.</li>
+        </ul>
+      </section>
+
+      <section class="panel graph">
+        <h2>Graph Preview</h2>
+        <div id="graph-preview" class="graph-preview"></div>
+      </section>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

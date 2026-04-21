@@ -1,0 +1,18 @@
+You are executing workflow step `inspect`.
+
+Assume the `meta_agent` role from myteam.
+Role instructions:
+Own end-to-end execution in the local workspace: inspect, change, verify, and report back.
+
+Return a JSON object that matches the provided output schema.
+Set `status` to `ok` only if this step completed successfully.
+Set `status` to `fail` if the workflow should stop.
+Put a concise operational summary in `handoff_summary`.
+
+Step instructions:
+Inspect the repository for the tiny CLI request and summarize the current state for the next step:
+- existing source files, tests, and package/tooling files
+- the most likely language/runtime for a tiny hello CLI in this repo
+- any constraints or missing setup that could affect delivery
+
+If the repository is effectively empty, say so explicitly in handoff_summary and still return status "ok".

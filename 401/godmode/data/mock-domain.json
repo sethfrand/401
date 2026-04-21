@@ -1,0 +1,342 @@
+{
+  "version": 1,
+  "generatedAt": "2026-04-10T21:50:00.000Z",
+  "userId": "user_demo_001",
+  "providers": [
+    {
+      "id": "gmail",
+      "label": "Gmail",
+      "connectMethod": "oauth",
+      "supportLevel": "supported",
+      "requirementNote": "Direct OAuth via Google. Works for personal and Workspace accounts (subject to app verification and scope review).",
+      "capabilities": {
+        "read_history": true,
+        "realtime_hints": true,
+        "send": true,
+        "attachments": true,
+        "search": true,
+        "webhooks": true
+      }
+    },
+    {
+      "id": "outlook",
+      "label": "Outlook",
+      "connectMethod": "oauth",
+      "supportLevel": "supported",
+      "requirementNote": "Direct OAuth via Microsoft Graph. Some org tenants may require admin consent.",
+      "capabilities": {
+        "read_history": true,
+        "realtime_hints": true,
+        "send": true,
+        "attachments": true,
+        "search": true,
+        "webhooks": true
+      }
+    },
+    {
+      "id": "whatsapp",
+      "label": "WhatsApp",
+      "connectMethod": "meta_business",
+      "supportLevel": "limited",
+      "requirementNote": "Business-only (WhatsApp Business Platform / Cloud API). Does not connect personal WhatsApp inboxes.",
+      "capabilities": {
+        "read_history": true,
+        "realtime_hints": true,
+        "send": true,
+        "attachments": true,
+        "search": false,
+        "webhooks": true
+      }
+    },
+    {
+      "id": "messenger",
+      "label": "Facebook Messenger",
+      "connectMethod": "meta_business",
+      "supportLevel": "limited",
+      "requirementNote": "Page/business messaging only. Does not connect a user's personal Facebook Messenger inbox.",
+      "capabilities": {
+        "read_history": true,
+        "realtime_hints": true,
+        "send": true,
+        "attachments": true,
+        "search": false,
+        "webhooks": true
+      }
+    },
+    {
+      "id": "imessage",
+      "label": "iMessage",
+      "connectMethod": "bridge",
+      "supportLevel": "bridge",
+      "requirementNote": "No sanctioned web API. Requires a user-controlled device bridge (e.g., macOS companion) for real inbox sync.",
+      "capabilities": {
+        "read_history": false,
+        "realtime_hints": false,
+        "send": false,
+        "attachments": false,
+        "search": false,
+        "webhooks": false
+      }
+    }
+  ],
+  "connectorAccounts": [
+    {
+      "id": "acct_gmail_01",
+      "userId": "user_demo_001",
+      "provider": "gmail",
+      "status": "connected",
+      "supportLevel": "supported",
+      "capabilities": {
+        "read_history": true,
+        "realtime_hints": true,
+        "send": true,
+        "attachments": true,
+        "search": true,
+        "webhooks": true
+      },
+      "displayName": "Gmail (Personal)",
+      "externalAccountId": "google_user_123",
+      "address": "me@gmail.example",
+      "lastSyncAt": "2026-04-10T21:47:00.000Z"
+    },
+    {
+      "id": "acct_outlook_01",
+      "userId": "user_demo_001",
+      "provider": "outlook",
+      "status": "connected",
+      "supportLevel": "supported",
+      "capabilities": {
+        "read_history": true,
+        "realtime_hints": true,
+        "send": true,
+        "attachments": true,
+        "search": true,
+        "webhooks": true
+      },
+      "displayName": "Outlook (Work)",
+      "externalAccountId": "ms_user_456",
+      "address": "me@company.example",
+      "lastSyncAt": "2026-04-10T21:46:30.000Z"
+    },
+    {
+      "id": "acct_whatsapp_business_01",
+      "userId": "user_demo_001",
+      "provider": "whatsapp",
+      "status": "pending",
+      "supportLevel": "limited",
+      "capabilities": {
+        "read_history": true,
+        "realtime_hints": true,
+        "send": true,
+        "attachments": true,
+        "search": false,
+        "webhooks": true
+      },
+      "displayName": "WhatsApp Business",
+      "externalAccountId": "waba_987",
+      "address": "+1-555-0100"
+    },
+    {
+      "id": "acct_messenger_page_01",
+      "userId": "user_demo_001",
+      "provider": "messenger",
+      "status": "connected",
+      "supportLevel": "limited",
+      "capabilities": {
+        "read_history": true,
+        "realtime_hints": true,
+        "send": true,
+        "attachments": true,
+        "search": false,
+        "webhooks": true
+      },
+      "displayName": "Messenger (Page: Acme Support)",
+      "externalAccountId": "page_246",
+      "address": "page:246",
+      "lastSyncAt": "2026-04-10T21:40:00.000Z"
+    },
+    {
+      "id": "acct_imessage_bridge_01",
+      "userId": "user_demo_001",
+      "provider": "imessage",
+      "status": "pending",
+      "supportLevel": "bridge",
+      "capabilities": {
+        "read_history": false,
+        "realtime_hints": false,
+        "send": false,
+        "attachments": false,
+        "search": false,
+        "webhooks": false
+      },
+      "displayName": "iMessage (Bridge Required)"
+    }
+  ],
+  "syncStates": [
+    {
+      "connectorAccountId": "acct_gmail_01",
+      "status": "idle",
+      "lastSuccessfulSyncAt": "2026-04-10T21:47:00.000Z",
+      "nextRunAt": "2026-04-10T21:57:00.000Z"
+    },
+    {
+      "connectorAccountId": "acct_outlook_01",
+      "status": "idle",
+      "lastSuccessfulSyncAt": "2026-04-10T21:46:30.000Z",
+      "nextRunAt": "2026-04-10T21:56:30.000Z"
+    },
+    {
+      "connectorAccountId": "acct_whatsapp_business_01",
+      "status": "degraded",
+      "lastError": "Awaiting business verification and webhook setup."
+    },
+    {
+      "connectorAccountId": "acct_messenger_page_01",
+      "status": "idle",
+      "lastSuccessfulSyncAt": "2026-04-10T21:40:00.000Z"
+    },
+    {
+      "connectorAccountId": "acct_imessage_bridge_01",
+      "status": "degraded",
+      "lastError": "No device bridge paired."
+    }
+  ],
+  "conversations": [
+    {
+      "id": "conv_gmail_01",
+      "userId": "user_demo_001",
+      "connectorAccountId": "acct_gmail_01",
+      "providerConversationId": "thread_aaa",
+      "title": "Invoice question",
+      "isGroup": false,
+      "lastMessageAt": "2026-04-10T20:15:00.000Z",
+      "unreadCount": 1
+    },
+    {
+      "id": "conv_outlook_01",
+      "userId": "user_demo_001",
+      "connectorAccountId": "acct_outlook_01",
+      "providerConversationId": "AAMkAGI2...",
+      "title": "Quarterly planning",
+      "isGroup": true,
+      "lastMessageAt": "2026-04-10T19:50:00.000Z",
+      "unreadCount": 0
+    },
+    {
+      "id": "conv_messenger_01",
+      "userId": "user_demo_001",
+      "connectorAccountId": "acct_messenger_page_01",
+      "providerConversationId": "t_001",
+      "title": "Support: Order #1842",
+      "isGroup": false,
+      "lastMessageAt": "2026-04-10T18:05:00.000Z",
+      "unreadCount": 2
+    }
+  ],
+  "participants": [
+    {
+      "id": "p_gmail_me",
+      "userId": "user_demo_001",
+      "conversationId": "conv_gmail_01",
+      "displayName": "Me",
+      "address": "me@gmail.example",
+      "isSelf": true
+    },
+    {
+      "id": "p_gmail_vendor",
+      "userId": "user_demo_001",
+      "conversationId": "conv_gmail_01",
+      "displayName": "Vendor Billing",
+      "address": "billing@vendor.example",
+      "isSelf": false
+    },
+    {
+      "id": "p_outlook_me",
+      "userId": "user_demo_001",
+      "conversationId": "conv_outlook_01",
+      "displayName": "Me",
+      "address": "me@company.example",
+      "isSelf": true
+    },
+    {
+      "id": "p_outlook_team",
+      "userId": "user_demo_001",
+      "conversationId": "conv_outlook_01",
+      "displayName": "Planning Team",
+      "address": "dl-planning@company.example",
+      "isSelf": false
+    },
+    {
+      "id": "p_messenger_page",
+      "userId": "user_demo_001",
+      "conversationId": "conv_messenger_01",
+      "displayName": "Acme Support (Page)",
+      "address": "page:246",
+      "isSelf": true
+    },
+    {
+      "id": "p_messenger_customer",
+      "userId": "user_demo_001",
+      "conversationId": "conv_messenger_01",
+      "displayName": "Customer",
+      "address": "psid:999",
+      "isSelf": false
+    }
+  ],
+  "messages": [
+    {
+      "id": "msg_gmail_01",
+      "userId": "user_demo_001",
+      "conversationId": "conv_gmail_01",
+      "connectorAccountId": "acct_gmail_01",
+      "providerMessageId": "1789abcd",
+      "direction": "in",
+      "status": "delivered",
+      "sentAt": "2026-04-10T20:15:00.000Z",
+      "snippet": "Can you resend the invoice as a PDF?",
+      "bodyText": "Can you resend the invoice as a PDF? Our AP system rejected the image format.",
+      "hasAttachments": false,
+      "senderParticipantId": "p_gmail_vendor"
+    },
+    {
+      "id": "msg_outlook_01",
+      "userId": "user_demo_001",
+      "conversationId": "conv_outlook_01",
+      "connectorAccountId": "acct_outlook_01",
+      "providerMessageId": "AAMkAGI2...:1",
+      "direction": "out",
+      "status": "delivered",
+      "sentAt": "2026-04-10T19:50:00.000Z",
+      "snippet": "Agenda draft attached.",
+      "bodyText": "Sharing an agenda draft for the quarterly planning session. Please add comments.",
+      "hasAttachments": true,
+      "senderParticipantId": "p_outlook_me"
+    },
+    {
+      "id": "msg_messenger_01",
+      "userId": "user_demo_001",
+      "conversationId": "conv_messenger_01",
+      "connectorAccountId": "acct_messenger_page_01",
+      "providerMessageId": "mid.001",
+      "direction": "in",
+      "status": "delivered",
+      "sentAt": "2026-04-10T18:05:00.000Z",
+      "snippet": "Where is my order?",
+      "bodyText": "Hi, my order #1842 still shows pending. Any update?",
+      "hasAttachments": false,
+      "senderParticipantId": "p_messenger_customer"
+    }
+  ],
+  "attachments": [
+    {
+      "id": "att_outlook_01",
+      "userId": "user_demo_001",
+      "messageId": "msg_outlook_01",
+      "filename": "agenda.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 245983,
+      "remoteHint": "Attachment content is not stored in mock dataset; fetch-on-demand in real connector."
+    }
+  ]
+}
+

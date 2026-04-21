@@ -1,0 +1,94 @@
+{
+  "name": "Heartbeat Worker Listing",
+  "goal": "Replace aggregate heartbeat message with per-worker detail lines showing name, task description, and workflow stage.",
+  "design_file": "docs/plans/2026-03-09-heartbeat-worker-listing-design.md",
+  "tasks": [
+    {
+      "id": 1,
+      "name": "Add get_task_description to WorkerRegistry",
+      "description": "TDD: Add get_task_description(task_id) method to WorkerRegistry that returns the task description string or None.",
+      "allowed_files": [
+        "src/tron/worker_registry.py",
+        "tests/test_worker_registry.py"
+      ],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Write TestGetTaskDescription test class with 3 tests in tests/test_worker_registry.py",
+          "expected": "3 tests fail — get_task_description does not exist"
+        },
+        {
+          "description": "Implement get_task_description method in src/tron/worker_registry.py",
+          "expected": "All 3 TestGetTaskDescription tests pass"
+        },
+        {
+          "description": "Run full registry test suite",
+          "command": "python -m pytest tests/test_worker_registry.py -v",
+          "expected": "All tests pass — no regressions"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/worker_registry.py tests/test_worker_registry.py"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Rewrite format_heartbeat and update tests",
+      "description": "TDD: Change format_heartbeat signature to accept worker detail list, render per-worker bullet lines or 'No active workers' default. Truncate long descriptions.",
+      "allowed_files": [
+        "src/tron/notifications.py",
+        "tests/test_notifications.py"
+      ],
+      "depends_on": [],
+      "steps": [
+        {
+          "description": "Replace test_heartbeat with 5 new tests in TestSystemNotifications",
+          "expected": "5 new tests fail (old signature), existing brain tests pass"
+        },
+        {
+          "description": "Implement new format_heartbeat accepting list[dict] in notifications.py",
+          "expected": "All 7 TestSystemNotifications tests pass"
+        },
+        {
+          "description": "Run full notifications test suite",
+          "command": "python -m pytest tests/test_notifications.py -v",
+          "expected": "All tests pass — no regressions"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/notifications.py tests/test_notifications.py"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Update post_heartbeat in daemon to build worker detail list",
+      "description": "Wire post_heartbeat to build worker detail dicts from registry + workflow stage lookup, then pass to format_heartbeat. Remove unused read_task_ledger/get_active_objective calls.",
+      "allowed_files": [
+        "src/tron/main.py",
+        "tests/test_daemon.py"
+      ],
+      "depends_on": [1, 2],
+      "steps": [
+        {
+          "description": "Write TestHeartbeatWorkerListing test class with 3 tests in tests/test_daemon.py",
+          "expected": "3 tests fail — post_heartbeat still uses old format_heartbeat signature"
+        },
+        {
+          "description": "Replace post_heartbeat method in main.py to build worker_details list and call format_heartbeat(worker_details). Remove unused read_task_ledger import if applicable.",
+          "expected": "All 3 TestHeartbeatWorkerListing tests pass"
+        },
+        {
+          "description": "Run full daemon test suite",
+          "command": "python -m pytest tests/test_daemon.py -v",
+          "expected": "All tests pass — no regressions"
+        },
+        {
+          "description": "Stage changes",
+          "command": "git add src/tron/main.py tests/test_daemon.py"
+        }
+      ]
+    }
+  ]
+}

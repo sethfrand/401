@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Student Portfolio</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="brand">
+        <span class="brand-mark">SP</span>
+        <div>
+          <p class="brand-title">Student Portfolio</p>
+          <p class="brand-subtitle">Data Science + AI</p>
+        </div>
+      </div>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#home" data-route="home">Home</a>
+        <a href="#projects" data-route="projects">Projects</a>
+        <a href="#about" data-route="about">About</a>
+        <a href="#skills" data-route="skills">Skills</a>
+        <a href="#resume" data-route="resume">Resume</a>
+        <a href="#blog" data-route="blog">Blog</a>
+        <a href="#certifications" data-route="certifications">Certifications</a>
+        <a href="#contact" data-route="contact">Contact</a>
+      </nav>
+      <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false">
+        Menu
+      </button>
+    </header>
+
+    <main class="page">
+      <section id="home" class="page-section is-active" data-title="Home">
+        <div class="hero">
+          <div>
+            <p class="eyebrow">Hi, I'm Jordan Lee</p>
+            <h1>Turning data into reliable AI products and actionable insights.</h1>
+            <p class="lede">
+              I'm a computer science student focused on data science, machine learning,
+              and responsible AI. Explore my projects, skills, and learning journey below.
+            </p>
+            <div class="hero-actions">
+              <a class="btn primary" href="#projects" data-route="projects">View Projects</a>
+              <a class="btn ghost" href="#contact" data-route="contact">Get In Touch</a>
+            </div>
+          </div>
+          <div class="hero-card">
+            <h2>Current Focus</h2>
+            <ul class="checklist">
+              <li>Capstone: Campus energy demand forecasting</li>
+              <li>Research: Fairness-aware model evaluation</li>
+              <li>Learning: LLM ops and vector search</li>
+            </ul>
+            <div class="stats">
+              <div>
+                <span>12</span>
+                <p>Projects</p>
+              </div>
+              <div>
+                <span>3</span>
+                <p>Research Labs</p>
+              </div>
+              <div>
+                <span>6</span>
+                <p>Certifications</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="projects" class="page-section" data-title="Projects">
+        <div class="section-header">
+          <h2>Projects</h2>
+          <p>Selected work across forecasting, NLP, and decision support tools.</p>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <h3>Campus Demand Forecast</h3>
+            <p>Time-series model predicting campus energy demand with weather inputs.</p>
+            <div class="tags">
+              <span>Python</span>
+              <span>Prophet</span>
+              <span>Pandas</span>
+            </div>
+          </article>
+          <article class="card">
+            <h3>Scholarship Risk Model</h3>
+            <p>Classification model to identify students needing financial support.</p>
+            <div class="tags">
+              <span>Scikit-learn</span>
+              <span>XGBoost</span>
+              <span>SHAP</span>
+            </div>
+          </article>
+          <article class="card">
+            <h3>AI Study Buddy</h3>
+            <p>Retrieval-augmented chatbot for course notes with safe guardrails.</p>
+            <div class="tags">
+              <span>LLMs</span>
+              <span>Vector DB</span>
+              <span>Evaluation</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="about" class="page-section" data-title="About">
+        <div class="section-header">
+          <h2>About</h2>
+          <p>Data scientist blending research, storytelling, and reliable ML systems.</p>
+        </div>
+        <div class="split">
+          <div>
+            <p>
+              I’m a third-year student specializing in data science and machine learning.
+              I love turning complex datasets into clear, trustworthy insights.
+            </p>
+            <p>
+              When I’m not modeling, I mentor first-year students, contribute to open-source
+              research tooling, and explore data visualization.
+            </p>
+          </div>
+          <div class="info-panel">
+            <p><strong>Location:</strong> Seattle, WA</p>
+            <p><strong>University:</strong> Evergreen State University</p>
+            <p><strong>Graduation:</strong> May 2027</p>
+            <p><strong>Interests:</strong> AI ethics, climate tech, social good</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="skills" class="page-section" data-title="Skills">
+        <div class="section-header">
+          <h2>Skills</h2>
+          <p>Capabilities spanning design, development, and strategy.</p>
+        </div>
+        <div class="grid skills-grid">
+          <div class="card">
+            <h3>Data Science</h3>
+            <ul>
+              <li>Python, R, SQL</li>
+              <li>Pandas, NumPy, SciPy</li>
+              <li>EDA, Visualization, Storytelling</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Machine Learning</h3>
+            <ul>
+              <li>Scikit-learn, XGBoost</li>
+              <li>PyTorch, Hugging Face</li>
+              <li>Model Evaluation, MLOps</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Engineering</h3>
+            <ul>
+              <li>APIs, Data Pipelines</li>
+              <li>Docker, Git, CI/CD</li>
+              <li>Cloud (AWS, GCP)</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="resume" class="page-section" data-title="Resume">
+        <div class="section-header">
+          <h2>Resume</h2>
+          <p>Highlights from internships, leadership, and applied research.</p>
+        </div>
+        <div class="timeline">
+          <div class="timeline-item">
+            <h3>Data Science Intern · Northline Labs</h3>
+            <p class="meta">Jun 2025 - Aug 2025</p>
+            <p>Built forecasting pipeline and improved model recall by 9%.</p>
+          </div>
+          <div class="timeline-item">
+            <h3>ML Engineer · Campus IT</h3>
+            <p class="meta">Sep 2024 - Present</p>
+            <p>Maintained data pipelines for 12k students; added monitoring alerts.</p>
+          </div>
+          <div class="timeline-item">
+            <h3>Research Assistant · AI Lab</h3>
+            <p class="meta">Jan 2024 - May 2024</p>
+            <p>Co-authored study on bias mitigation in NLP classifiers.</p>
+          </div>
+        </div>
+        <a class="btn primary" href="#" aria-label="Download resume">Download PDF</a>
+      </section>
+
+      <section id="blog" class="page-section" data-title="Blog">
+        <div class="section-header">
+          <h2>Blog</h2>
+          <p>Notes on learning, internships, and ML experiments.</p>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <h3>Calibrating Forecasts</h3>
+            <p>How I improved prediction intervals for energy demand models.</p>
+            <span class="meta">Jan 2026</span>
+          </article>
+          <article class="card">
+            <h3>Internship Lessons</h3>
+            <p>What I learned shipping ML models in a 10-week sprint.</p>
+            <span class="meta">Nov 2025</span>
+          </article>
+          <article class="card">
+            <h3>Sketching with Data</h3>
+            <p>A quick guide to turning datasets into narrative stories.</p>
+            <span class="meta">Sep 2025</span>
+          </article>
+        </div>
+      </section>
+
+      <section id="certifications" class="page-section" data-title="Certifications">
+        <div class="section-header">
+          <h2>Certifications</h2>
+          <p>Professional credentials and coursework milestones.</p>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <h3>Google Data Analytics</h3>
+            <p class="meta">Issued 2025</p>
+            <p>Credential ID: GDA-2241</p>
+          </div>
+          <div class="card">
+            <h3>AWS Machine Learning</h3>
+            <p class="meta">Issued 2024</p>
+            <p>Credential ID: AWS-ML-778</p>
+          </div>
+          <div class="card">
+            <h3>DeepLearning.AI ML Specialization</h3>
+            <p class="meta">Issued 2024</p>
+            <p>Credential ID: DL-ML-301</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="contact" class="page-section" data-title="Contact">
+        <div class="section-header">
+          <h2>Contact</h2>
+          <p>Let’s collaborate on meaningful, data-driven products.</p>
+        </div>
+        <div class="split">
+          <div class="info-panel">
+            <p><strong>Email:</strong> jordan.lee@university.edu</p>
+            <p><strong>LinkedIn:</strong> linkedin.com/in/jordanlee</p>
+            <p><strong>GitHub:</strong> github.com/jordanlee</p>
+          </div>
+          <form class="card form" aria-label="Contact form">
+            <label>
+              Name
+              <input type="text" name="name" placeholder="Your name" />
+            </label>
+            <label>
+              Email
+              <input type="email" name="email" placeholder="you@email.com" />
+            </label>
+            <label>
+              Message
+              <textarea name="message" rows="4" placeholder="Tell me about your project"></textarea>
+            </label>
+            <button class="btn primary" type="submit">Send Message</button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 Jordan Lee. Built with Vite + vanilla JS.</p>
+    </footer>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
